@@ -1,0 +1,264 @@
+PRÜFPROTOKOLL V6.1 – Production Management System · Werkzeuge & Druckcenter
+19.12.2026
+
+Ausgangsbasis: V6.0-Vollpaket. Keine betrieblichen Daten in Testdaten oder ZIP.
+Prüfverfahren: Chromium mit tatsächlicher Oberfläche und simuliertem IndexedDB-Backend; V6.0-Datenbankstand aus dem Original-ZIP für die Übernahmeprüfung (test_performance_v61 mit V6.0-ZIP als Argument).
+Rechenwerte geprüft gegen unabhängige Python-Formeln (statistics.NormalDist, statistics.stdev).
+224/224 automatisierte Prüfungen bestanden (149 Regression, 75 V6.1). JavaScript-Syntax aller Laufzeitdateien geprüft (node --check).
+Zusatz: Chromium mit echter IndexedDB und Service Worker: Speichern/Neustart, Cache 6.1.0 mit allen 16 Dateien, Offline-Start mit Werkzeugen und Druckcenter – bestanden.
+Zusatz: 20 Druckmuster als PDF (A4 hoch/quer) aus dem Druckmodus erzeugt und visuell kontrolliert (Auszug: Druckmuster_V6.1_Testdaten.pdf).
+Offen: native Safari-/iOS-Prüfung (IndexedDB, AirPrint, PDF über Teilen, @page-Format), HEIC/Kamera, GitHub-Pages-Update. Keine vollständige Produktionsfreigabe.
+
+======================================================================
+test_v61 | 22 bestanden
+PASS V5.3 migration all five data groups
+PASS original, rescue and recovery preserved
+PASS actual task dialog save
+PASS new task persisted independently
+PASS old localStorage stays exact
+PASS stable snapshot revalidation
+PASS record-level update only
+PASS forced recovery point
+PASS rollback on injected transaction error
+PASS retry after rollback
+PASS production save
+PASS duplicate OEE rejected
+PASS restore backup atomic
+PASS raw diagnostic dump
+PASS repeat boot does not reimport legacy
+PASS ten point rotation with original retained
+PASS invalid imported backup rejected
+PASS revision conflict blocks stale writer
+PASS no page errors
+PASS fresh install
+PASS malformed legacy
+PASS partially damaged legacy
+22 Prüfungen bestanden (Testdouble, keine native IndexedDB).
+
+======================================================================
+test_performance_v61 | 18 bestanden
+PASS V5.6 original baseline saved
+BASELINE reminder DOM cards 10
+BASELINE series DOM cards 10
+PASS existing DB revision unchanged, no legacy reimport
+PASS all database stores unchanged after version switch
+PASS 4000 reminders: at most 10 cards and correct pager
+PASS reminder next page
+PASS 150 series: at most 10 cards
+PASS series next page
+PASS calendar all month counts equal direct reference
+PASS calendar week jump correct
+PASS project name search still finds all tasks
+PASS pending search cannot redraw hidden screen after navigation
+PASS work search indexed
+PASS work index refreshed after save
+PASS production search and linked source lookup
+PASS Pareto all dates includes complete history
+PASS large database intact after work edit
+PASS local performance measurements available
+PASS no browser page errors
+18 zusätzliche Prüfungen bestanden (simulierte Datenbank).
+
+======================================================================
+test_cockpit_v61 | 23 bestanden
+PASS home quick link and actual counts
+PASS home click opens cockpit and active navigation
+PASS correct four KPI values
+PASS weighted 30 day OEE = 80%, open faults 1
+PASS missing OEE not displayed as 0 or 100%
+PASS open events exclude done
+PASS layout 320x568: no horizontal overflow, nav visible and actionable
+PASS layout 375x667: no horizontal overflow, nav visible and actionable
+PASS layout 390x844: no horizontal overflow, nav visible and actionable
+PASS layout 430x932: no horizontal overflow, nav visible and actionable
+PASS layout 844x390: no horizontal overflow, nav visible and actionable
+PASS layout 1024x768: no horizontal overflow, nav visible and actionable
+PASS fault quick entry opens real editor
+PASS KVP quick entry opens real editor
+PASS OEE details exact line and 30 day filter
+PASS existing handover report and export preserved
+PASS existing engineering module links preserved
+PASS existing analysis links preserved
+PASS KPI opens actual record list
+PASS maintenance KPI filters due records
+PASS KVP KPI filters active records
+PASS read-only UI leaves database unchanged
+PASS no JavaScript page errors
+23 Cockpit-Prüfungen bestanden (simulierte Datenbank).
+
+======================================================================
+test_engineering_settings_v61 | 27 bestanden
+PASS settings initial three primary actions
+PASS no duplicate backup controls visible
+PASS retained recovery and technical export
+PASS settings 320x568 without overflow
+PASS settings 390x844 without overflow
+PASS settings 430x932 without overflow
+PASS settings 844x390 without overflow
+PASS recovery expands and history is visible
+PASS manual recovery created and expansion preserved
+PASS original backup, import, calendar and print handlers are reachable
+PASS integrity button works
+PASS RPN calculation before 120 after 32
+PASS invalid FMEA scores rejected
+PASS SPC decimal comma, spec counts, I limits
+PASS invalid SPC sample rejected
+PASS inverted SPC spec rejected
+PASS single SPC sample no control limit
+PASS SMED absolute and relative downtime change
+PASS 8D close without evidence blocked
+PASS SPC live preview and chart
+PASS SPC real UI saves and chart in list
+PASS all four new record types stored and roundtrip validated
+PASS new data survives restart
+PASS future backups fail safely
+PASS diagnosis matches verified knowledge only plus recorded faults
+PASS diagnosis UI labels source reliability
+PASS no JavaScript runtime errors
+27 neue Prüfungen bestanden (simulierte IndexedDB).
+
+======================================================================
+test_photos_v61 | 28 bestanden
+PASS initial photo area collapsed
+PASS compressed image 1600px and JPEG
+PASS photo edits uncommitted
+PASS enlarge image
+PASS photo editor 320x568 no horizontal overflow
+PASS photo editor 390x844 no horizontal overflow
+PASS photo editor 430x932 no horizontal overflow
+PASS photo editor 844x390 no horizontal overflow
+PASS actual work UI persists caption and photo
+PASS list displays photo count
+PASS JSON export/import full image roundtrip
+PASS restart retains attachment
+PASS cancel discards image removal
+PASS over-limit selection rejected intact
+PASS SVG excluded
+PASS multiple local images and limit reached
+PASS three persisted images
+PASS backup recovery point includes images
+PASS remove and save persists only remaining images
+PASS restore restores removed image
+PASS invalid backup MIME, duplicate, oversize and malformed JPEG rejected
+PASS old records remain without added empty field
+PASS optional production metadata collapsed
+PASS KVP later phases collapsed
+PASS production image and hidden metadata both saved
+PASS rare follow-up actions collapsed
+PASS all five data groups roundtrip and image count
+PASS no JavaScript runtime errors
+28 neue Bild- und Formulartests bestanden (simulierte IndexedDB).
+
+======================================================================
+test_parameters_v61 | 31 bestanden
+PASS legacy SPC without added profile field
+PASS no fabricated parameter settings
+PASS reference required for release
+PASS reversed limits reject save
+PASS profile creation saved with revision and real entered values
+PASS documented out-of-tolerance actual shown
+PASS SPC imports profile name, unit, station and bounds
+PASS linked limits locked
+PASS inclusive boundaries and individual NIO
+PASS SPC dialog fits 320px
+PASS SPC dialog fits 390px
+PASS SPC dialog fits 844px
+PASS stored historical snapshot
+PASS revision inherits identity but resets release
+PASS draft keeps released revision active
+PASS new active revision does not change older SPC
+PASS existing bound SPC cannot rebind
+PASS archive prevents use in new SPC
+PASS backup preserves all revisions and profile linkage
+PASS tampered snapshot rejected
+PASS duplicate revision rejected
+PASS restart retains history
+PASS asset timeline contains legacy and new entries
+PASS global search includes tasks, faults, projects, notes
+PASS 7-day technical report exact period and line
+PASS report renders documented minutes and missing OEE
+PASS no bounds never claims I.O.
+PASS verified error code requires source
+PASS manufacturer lookup in verified diagnostics
+PASS draft code not surfaced as verified
+PASS no errors
+31 V6.0 Prüfungen bestanden (simulierte IndexedDB).
+
+======================================================================
+test_tools_print_v61 | 75 bestanden
+PASS V6.0 data opens in V6.1 without migration loss
+PASS work tabs include Werkzeuge
+PASS tools home lists 9 tools and 2 links
+PASS cockpit offers handover print and tools
+PASS OEE tool matches independent formula
+PASS OEE tool rejects performance above 100 %
+PASS OEE transfer opens prefilled shift editor
+PASS OEE transfer saved and persisted
+PASS customer takt 450 min / 900 pcs = 30 s
+PASS cycle above takt warns
+PASS order forecast 1000 × 3.6 s / 80 % = 75 min, end 07:15
+PASS average OEE of line transferred into forecast
+PASS night shift over midnight: 8:00 h gross, 450 min net
+PASS net time handed to OEE tool
+PASS downtime 08:10–09:05 = 55 min
+PASS fault editor prefilled with duration and start
+PASS fault with tool duration saved
+PASS time conversion 90 min = 1:30 = 1,5 h
+PASS scrap 0,25 %, 2.500 PPM, FPY 99,25 %
+PASS DPMO 500 and sigma level vs Python NormalDist
+PASS inverse normal accurate to 1e-6
+PASS normal CDF accurate to 1e-6
+PASS Cp/Cpk/Ppk from SPC record match Python
+PASS capability shows histogram
+PASS small sample warning
+PASS invalid value rejected with line number
+PASS MTBF/MTTR match Python from records
+PASS faults without duration flagged
+PASS manual operating hours used
+PASS 1 bar = 14,5038 psi = 100 kPa
+PASS 100 °C = 212 °F = 373,15 K
+PASS 10 Nm = 7,37562 lbf·ft
+PASS Ohm: 230 V / 100 Ω = 2,3 A, 529 W
+PASS three-phase power √3·U·I·cosφ
+PASS empty checklist template rejected
+PASS more than 60 checklist items rejected
+PASS template saved and back on checklist tool
+PASS checklist templates hidden from Optimierung tiles
+PASS run shows three items
+PASS unrated items block saving
+PASS progress counter
+PASS checklist result stored as open shift-log entry
+PASS follow-up offers fault for n.i.O. item
+PASS fault prefilled from checklist
+PASS checklist template in backup roundtrip
+PASS print center lists all reports
+PASS every report builds a preview
+PASS every stored record prints as single report
+PASS task print honours status filter
+PASS list print honours kind, status and line
+PASS phone preview keeps selection collapsed with summary
+PASS changing a preview option rebuilds the document
+PASS print uses dedicated print root
+PASS print media shows only the document
+PASS afterprint restores normal view
+PASS handover print has signature fields and open points
+PASS blank checklist form with write-in fields
+PASS SPC record print contains chart and all values
+PASS print preview 320x568 without horizontal page overflow
+PASS print preview 390x844 without horizontal page overflow
+PASS print preview 430x932 without horizontal page overflow
+PASS print preview 844x390 without horizontal page overflow
+PASS tools 320x568 without horizontal overflow
+PASS tools 390x844 without horizontal overflow
+PASS tools 844x390 without horizontal overflow
+PASS work editor offers print
+PASS duplicate opens copy with today and open status
+PASS duplicate saved as new record, original unchanged
+PASS production duplicate without history and execution date
+PASS parameter profiles cannot be duplicated (use revisions)
+PASS Mehr menu offers Druckcenter and Werkzeuge
+PASS print previews and calculators do not write
+PASS V6.1 snapshot version and future versions rejected
+PASS header shows version 6.1
+PASS no JavaScript runtime errors
+75 V6.1 Prüfungen bestanden (Werkzeuge, Checklisten, Druck; simulierte IndexedDB).

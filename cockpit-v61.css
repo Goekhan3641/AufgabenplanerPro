@@ -1,0 +1,78 @@
+/* V5.7: compact industrial visual system; overrides the legacy skin only. */
+@media screen {
+:root {--bg:#101925;--panel:#172435;--ink:#f2f6fc;--muted:#b6c4d6;--line:#36495e;--accent:#77c8f4;--soft:#264661}
+body {background:#101925; color:var(--ink)}
+header {background:#172435; border-bottom:1px solid var(--line); box-shadow:none}
+header::before,header::after {display:none}
+header h1 {font-weight:750;letter-spacing:-.025em}
+header p {color:var(--muted)}
+header #newTask,button.primary {background:#1b628e;border-color:#76bce5;color:#fff;box-shadow:none}
+header .brand-icon {background:#21435b;border-color:#5f9ac2;box-shadow:none}
+.panel,.hubcard,.mini,.metric,.task {background:#172435;border-color:var(--line);box-shadow:none;border-radius:12px}
+.menu-tile,.menu-tile.violet,.menu-tile.green,.menu-tile.pink {background:#1b2b3d;border:1px solid #3c5167;box-shadow:none;border-radius:11px}
+.menu-tile .tile-icon {color:#8ac8ef}
+.menu-tile small {color:var(--muted)}
+nav.nav {background:#162231;border-top:1px solid var(--line)}
+nav.nav button[aria-pressed=true] {background:#25475f;border-color:#79c8f1;box-shadow:none}
+nav.nav button span {font-size:11px}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {outline:3px solid #a7ddff;outline-offset:2px}
+button {touch-action:manipulation}
+.metric {background:#1b2b3d!important;min-height:64px}
+.metric span {color:var(--muted)}
+.quickbar button {background:#1c2b3d;box-shadow:none;border-color:#41566d}
+.cockpit-icon {width:20px;height:20px;flex:0 0 20px;display:block}
+.cockpit-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:3px;background:#101925;border:1px solid var(--line);margin:0 0 12px}
+.cockpit-tabs button {min-width:0;min-height:44px;padding:4px 2px;font-size:clamp(10px,2.7vw,13px);line-height:1.15;white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+.cockpit-tabs button[aria-pressed=true] {background:#25475f;color:#fff;border-color:#79c8f1}
+.cockpit-panel {background:transparent!important;border:0!important;padding:2px!important;box-shadow:none}
+.cockpit-panel > .bar,.cockpit-panel > .back-link {display:none}
+.cockpit-intro {padding:3px 1px 10px}
+.cockpit-kicker {font-size:10px;font-weight:750;letter-spacing:.13em;color:#91c7e9;margin-bottom:3px}
+.cockpit-intro h2 {margin:0;font-size:clamp(21px,5.9vw,28px);line-height:1.18;letter-spacing:-.025em}
+.cockpit-intro p {margin:5px 0 0;font-size:12px}
+.cockpit-kpis {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.cockpit-kpi {display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:3px;text-align:left;background:#1a293b;border:1px solid #3a5067;border-radius:12px;padding:8px 11px;box-shadow:none;min-height:86px}
+.cockpit-kpi-top {width:100%;display:flex;align-items:center;justify-content:space-between;color:#8dccf3}
+.cockpit-kpi-top .cockpit-icon:last-child {width:15px;height:15px;flex-basis:15px;color:#a8b7c8}
+.cockpit-kpi strong {font-size:27px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.05}
+.cockpit-kpi-label {font-size:12px;color:#cbd7e6;line-height:1.2;overflow-wrap:anywhere}
+.cockpit-kpi.needs-attention {border-left:3px solid #f3b86e}
+.cockpit-kpi.needs-attention .cockpit-kpi-top {color:#f3b86e}
+.cockpit-heading {display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:13px 0 7px}
+.cockpit-heading h3 {font-size:16px;margin:0;font-weight:700}
+.cockpit-heading small {font-size:11px;text-align:right}
+.cockpit-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cockpit-action {min-height:48px;display:flex;align-items:center;gap:7px;text-align:left;min-width:0;background:#22384e;border-color:#47647d;border-radius:9px;padding:7px 9px;box-shadow:none}
+.cockpit-action span {flex:1;min-width:0;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.cockpit-action .cockpit-icon {color:#94d3fb;width:18px;height:18px;flex-basis:18px}
+.cockpit-action .cockpit-icon:last-child {width:15px;height:15px;flex-basis:15px}
+.cockpit-section {background:#172435;border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin:12px 0 0}
+.cockpit-section .cockpit-heading {margin:0 0 6px}
+.cockpit-note {font-size:11px;line-height:1.35;color:var(--muted);margin:3px 0 8px}
+.cockpit-line,.cockpit-event,.cockpit-home-link {display:flex;gap:9px;align-items:center;text-align:left;width:100%;min-width:0;padding:9px 2px;min-height:52px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+.cockpit-line:last-child {border-bottom:0}
+.cockpit-line-label,.cockpit-event>span,.cockpit-home-link>span {display:flex;flex-direction:column;flex:1;min-width:0;gap:3px;overflow-wrap:anywhere}
+.cockpit-line-label small,.cockpit-event small,.cockpit-home-link small {font-size:11px;line-height:1.3}
+.cockpit-line-value {display:flex;flex-direction:column;gap:5px;width:36%;min-width:0;align-items:flex-end;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.cockpit-line-value strong {overflow-wrap:anywhere}
+.cockpit-track {display:block;width:100%;height:5px;background:#33475d;border-radius:4px;overflow:hidden}
+.cockpit-track>span {display:block;height:100%;background:#79c8f1;border-radius:4px}
+.cockpit-line>.cockpit-icon,.cockpit-event>.cockpit-icon:last-child,.cockpit-home-link>.cockpit-icon:last-child {width:15px;height:15px;flex-basis:15px;color:#a8b7c8}
+.cockpit-event>.cockpit-icon:first-child {color:#f3b86e}
+.cockpit-all {margin-top:8px;width:100%;min-height:44px;background:#203349;border-color:#4c657d}
+.cockpit-home {margin:8px 0}
+.cockpit-home-link {border:1px solid #42627c;background:#1c2e40;border-radius:12px;padding:10px 12px}
+.cockpit-home-link>.cockpit-icon:first-child {color:#94d3fb}
+.cockpit-home-link strong {font-size:14px}
+@media(min-width:700px){.cockpit-kpis,.cockpit-actions{grid-template-columns:repeat(4,minmax(0,1fr))}.cockpit-tabs button{font-size:14px}.cockpit-panel{max-width:860px;margin-inline:auto!important}.cockpit-line-value{width:30%}}
+@media(max-width:350px){.cockpit-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.cockpit-kpi-label{font-size:11px}.cockpit-action{padding:7px 6px;gap:4px}.cockpit-action span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+}
+@media print{.cockpit-home,.cockpit-panel,.cockpit-tabs{display:none!important}}
+/* V5.9: concise settings overview; advanced tools remain available, not in the primary flow. */
+.settings-panel .hubgrid{display:block;min-width:0}.settings-center{display:grid;gap:12px;min-width:0;max-width:760px;margin:auto}.settings-status,.settings-primary,.settings-disclosure{background:rgba(22,39,59,.85);border:1px solid #3b5068;border-radius:14px;min-width:0}.settings-status,.settings-primary{padding:14px;display:grid;gap:9px}.settings-center h3,.settings-center p{margin:0}.settings-kicker{font-size:.72rem;letter-spacing:.07em;color:#9ac8e9;font-weight:700}.settings-status h3{font-size:1.13rem}.settings-primary h3{font-size:1rem}.settings-center .muted{font-size:.82rem;line-height:1.45}.settings-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.settings-actions button{min-height:44px;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding:10px;font-size:.93rem}.settings-actions button:last-child{grid-column:1/-1}.settings-disclosure>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;min-height:58px;cursor:pointer}.settings-disclosure>summary::-webkit-details-marker{display:none}.settings-disclosure>summary>span:first-child{display:grid;gap:3px;min-width:0}.settings-disclosure>summary strong{font-size:.96rem}.settings-chevron{font-size:1.35rem;color:#9ac8e9;transition:none}.settings-disclosure[open] .settings-chevron{transform:rotate(180deg)}.settings-body{display:grid;gap:9px;padding:0 12px 12px;min-width:0}.settings-body>button,.settings-status>button{width:100%;min-height:44px;text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:.87rem}.settings-history{display:grid;gap:6px}.settings-history .backup-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:9px 0;border-top:1px solid #3b5068;align-items:center;min-width:0}.settings-history .backup-row span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;font-size:.82rem}.settings-history .backup-row button{min-width:0;padding:8px;min-height:44px;font-size:.78rem;white-space:normal}.settings-help{font-size:.85rem;line-height:1.5}.settings-help p{margin:8px 0}.settings-body #iosSetup{margin:0;white-space:normal;overflow-wrap:anywhere}.settings-center button:focus-visible,.settings-disclosure>summary:focus-visible{outline:2px solid #9edbff;outline-offset:3px}.engineering-preview{padding:12px;border:1px solid #47627b;border-radius:12px;background:#15283a;margin:8px 0;white-space:pre-line;overflow-wrap:anywhere;font-size:.9rem;line-height:1.55}.engineering-preview strong{display:block;margin-bottom:4px}.engineering-preview svg{display:block;width:100%;height:auto;margin-top:8px}.engineering-preview .muted{font-size:.8rem}
+@media(max-width:350px){.settings-actions{grid-template-columns:1fr}.settings-history .backup-row{grid-template-columns:1fr 1fr}.settings-history .backup-row span{grid-column:1/-1}}
+.settings-disclosure:not([open])>.settings-body{display:none}.settings-help>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.parameter-picker{padding:12px;border:1px solid var(--border,#40566e);border-radius:14px;display:grid;gap:8px;min-width:0;background:rgba(95,164,218,.08)}
+.parameter-picker h3,.parameter-picker p{margin:0;overflow-wrap:anywhere}.parameter-picker select{max-width:100%;min-width:0}.parameter-picker button{width:100%;white-space:normal}.prod-editor-grid input[readonly]{opacity:.85;background:rgba(110,139,180,.12)}
+#parameterDetail{overflow-wrap:anywhere}#parameterDetail .photo-preview{max-width:100%;object-fit:contain}#parameterDetail .tools{flex-wrap:wrap}
