@@ -1,0 +1,118 @@
+/* V6.1.4 UI system. Screen only: the A4/print renderer is deliberately untouched. */
+@media screen {
+  :root {
+    color-scheme: dark;
+    --bg: #101925; --panel: #182638; --ink: #f0f5fc;
+    --muted: #b6c6d9; --line: #40546b; --accent: #8ed3fa;
+    --soft: #223b52; --danger: #ffabb7; --good: #8be5ba;
+    --ui-field: #111f30; --ui-raised: #203247; --ui-selected: #284c65;
+    --ui-primary: #22648e; --ui-focus: #a7ddff;
+    --ui-r-small: 8px; --ui-r-control: 10px; --ui-r-card: 14px; --ui-r-dialog: 18px;
+    --ui-gap: 8px; --ui-pad: 12px; --ui-section: 16px;
+    --shadow: none;
+  }
+  body { background:var(--bg); color:var(--ink); letter-spacing:0; }
+  header { background:var(--panel); border-bottom:1px solid var(--line); padding-block-start:calc(10px + env(safe-area-inset-top,0px)); padding-block-end:10px; padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px)); box-shadow:none; }
+  header::before,header::after { display:none; }
+  header .brand { gap:8px; }
+  header h1 { font-size:clamp(16px,4.4vw,23px); line-height:1.2; }
+  header p { color:var(--muted); font-size:11px; line-height:1.35; }
+  header .header-actions { gap:8px; }
+  header #newTask,header #voiceBtn { border-radius:var(--ui-r-control); min-height:44px; }
+  header .brand-icon { border-radius:var(--ui-r-control); }
+  header #voiceBtn { background:var(--ui-raised); border-color:var(--line); }
+  main { padding:12px max(12px,env(safe-area-inset-right,0px)) 16px max(12px,env(safe-area-inset-left,0px)); scroll-padding-block:12px; }
+  nav.nav { background:var(--panel); border-top:1px solid var(--line); box-shadow:none; gap:4px; padding-top:6px; }
+  nav.nav button,nav.nav button:nth-child(n) { border-radius:var(--ui-r-control); color:var(--muted); border-color:transparent; min-height:52px; }
+  nav.nav button[aria-pressed=true] { background:var(--ui-selected); border-color:#79c8f1; color:var(--ink); }
+  nav.nav button span { white-space:nowrap; }
+  /* Outer cards versus inner cards: avoid gradients and doubled, oversized corners. */
+  .panel,.hubcard,.mini,.metric,.task,.work-card,.cockpit-kpi,.cockpit-section,.cockpit-home-link,.settings-status,.settings-primary,.settings-disclosure,.tool-card,.parameter-picker,.engineering-preview,.check-item,.photo-card,.voice-preview,.voice-learn:not(:empty),.voice-result:not(:empty) { border-radius:var(--ui-r-card); box-shadow:none; min-width:0; }
+  .panel,.hubcard,.mini,.task,.work-card,.cockpit-section,.settings-status,.settings-primary,.settings-disclosure,.tool-card,.voice-preview,.parameter-picker,.engineering-preview,.photo-card { background:var(--panel); border-color:var(--line); }
+  .metric,.cockpit-kpi,.cockpit-home-link { background:var(--ui-raised)!important; border-color:var(--line); }
+  .cockpit-kpi.needs-attention { border-left-color:#f3b86e; }
+  .task.just-saved { background:#173b36; border-color:#8be5ba; }
+  .compact-screen > .panel,#extra > .panel { padding:var(--ui-pad); margin-bottom:var(--ui-gap); }
+  #calScreen .calendar-panel { padding:10px 8px; background:var(--panel); border-color:var(--line); }
+  .cockpit-panel,.settings-panel { background:transparent!important; border:0!important; padding:2px!important; box-shadow:none!important; }
+  .settings-center { gap:var(--ui-gap); }
+  .settings-status,.settings-primary { padding:var(--ui-pad); }
+  .settings-disclosure > summary { padding:12px; border-radius:var(--ui-r-card); }
+  .settings-disclosure[open] > summary { border-bottom:1px solid var(--line); border-radius:var(--ui-r-card) var(--ui-r-card) 0 0; }
+  .settings-body { padding:12px; gap:8px; }
+  .settings-help { border:1px solid var(--line); border-radius:var(--ui-r-control); padding:0 10px; background:var(--ui-field); }
+  .settings-help > summary { min-height:44px; padding:6px 0; overflow-wrap:anywhere; }
+  .settings-help[open] > summary { border-bottom:1px solid var(--line); }
+  .settings-help-group > summary { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .settings-help-group > .settings-body { padding:8px 0 10px; }
+  .settings-help-group .settings-help { background:var(--panel); }
+  .settings-chevron { transition:transform 140ms ease-out; }
+  .settings-history .backup-row { border-color:var(--line); }
+  .menu-tiles,.cockpit-kpis,.cockpit-actions,.cockpit-tools,.quickbar,.hubgrid,.work-list,.work-metrics,.prod-filter { gap:var(--ui-gap); }
+  .menu-tile,.menu-tile.violet,.menu-tile.green,.menu-tile.pink,.cockpit-action,.cockpit-all,.quickbar button { background:var(--ui-raised); border:1px solid var(--line); border-radius:var(--ui-r-card); box-shadow:none; min-width:0; }
+  .menu-tile strong,.menu-tile small { overflow-wrap:anywhere; }
+  .cockpit-tabs,.segmented,.editor-tabs { background:var(--ui-field); border:1px solid var(--line); border-radius:var(--ui-r-card); padding:4px; gap:4px; }
+  .cockpit-tabs button,.segmented button,.editor-tabs button { border-radius:var(--ui-r-control); min-height:44px; box-shadow:none; }
+  .cockpit-tabs button[aria-pressed=true],.segmented button[aria-pressed=true],.editor-tabs button[aria-pressed=true] { background:var(--ui-selected); border-color:var(--accent); color:var(--ink); }
+  .cockpit-tools button,.settings-actions button:not(.primary),.settings-body>button { background:var(--ui-raised); border-color:var(--line); border-radius:var(--ui-r-control); }
+  .cockpit-line,.cockpit-event { border-radius:0; border-color:var(--line); }
+  .cockpit-line:last-child,.cockpit-event:last-child { border-bottom:0; }
+  /* Controls, labels, focus and dialogs. Calendar colour coding and check states are preserved. */
+  button { background:var(--ui-raised); border-color:var(--line); color:var(--ink); border-radius:var(--ui-r-control); box-shadow:none; transition:background-color 120ms ease-out,border-color 120ms ease-out,color 120ms ease-out; }
+  button.primary,header #newTask { background:var(--ui-primary); border:1px solid #78bce4; color:#fff; }
+  button.danger { color:var(--danger); }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:2px solid var(--ui-focus); outline-offset:2px; }
+  @media (hover:hover) and (pointer:fine) { button:not(:disabled):hover { border-color:var(--accent); } }
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea { border-radius:var(--ui-r-control); background:var(--ui-field); color:var(--ink); border-color:var(--line); box-shadow:none; min-width:0; max-width:100%; min-height:44px; }
+  input[type=checkbox],input[type=radio] { accent-color:var(--accent); }
+  input::placeholder,textarea::placeholder { color:#9fb0c6; opacity:1; }
+  input[readonly] { background:#253749!important; color:var(--muted); }
+  .formgrid,.prod-editor-grid { gap:10px; }
+  .field { min-width:0; }
+  .field label,.field > span { line-height:1.35; }
+  .formgrid > *, .tools > *, .bar > * { min-width:0; }
+  .tools { gap:8px; }
+  .tools button,.footer button,.print-actions button,.voice-actions button,.tool-actions button,.check-choice button { min-height:44px; white-space:normal; overflow-wrap:anywhere; }
+  .bar h2,.bar h3,.work-card h3,.task h3 { overflow-wrap:anywhere; }
+  dialog, #editor,#workEditor,#productionEditor,#voiceDialog,#printPreview { box-sizing:border-box; position:fixed; inset:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px)); margin:auto; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:var(--ui-r-dialog); box-shadow:0 12px 40px #0007; padding:16px; max-width:calc(100% - max(24px,env(safe-area-inset-left,0px) + env(safe-area-inset-right,0px) + 16px)); max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px); overflow:auto; overscroll-behavior:contain; scroll-padding-block:12px 80px; }
+  dialog::backdrop { background:#060d17c9; backdrop-filter:none; }
+  dialog h2 { line-height:1.3; overflow-wrap:anywhere; }
+  dialog .footer,#editor .footer,#taskForm .footer,#workEditor .footer,#productionEditor .footer,#voiceDialog .voice-actions { background:var(--panel); border-top:1px solid var(--line); padding:10px 0 2px; margin-top:12px; bottom:0; box-shadow:none; gap:8px; }
+  #workEditor .photo-editor,#productionEditor .photo-editor,.editor-meta,.editor-actions { border-radius:var(--ui-r-card); border-color:var(--line); background:var(--ui-field); }
+  .photo-preview,.tool-svg,.prod-chart,.handover-preview { border-radius:var(--ui-r-small); }
+  .photo-preview { background:var(--ui-field); }
+  .check-item.ok { border-color:#4fb38f; }
+  .check-item.nok { border-color:#d77b86; background:#3a1f29; }
+  .voice-mic { border-radius:50%; }
+  .notice,.tool-msg,.check-progress { border-radius:var(--ui-r-control); }
+  #calScreen #calendar .day { border-radius:var(--ui-r-small); }
+  .cal-agenda-item { border-radius:var(--ui-r-control); background:var(--ui-field); border-color:var(--line); }
+  .toast { bottom:calc(76px + env(safe-area-inset-bottom,0px)); max-width:calc(100vw - 24px); overflow-wrap:anywhere; border-radius:var(--ui-r-control); }
+  /* Print preview is a separate paper surface, not a dark UI card. */
+  .print-paper { border-radius:var(--ui-r-small); }
+  @media (max-width:430px) {
+    header .brand h1 { font-size:clamp(16px,4.4vw,19px); }
+    header .brand p { font-size:11px; }
+    dialog,#editor,#workEditor,#productionEditor,#voiceDialog,#printPreview { padding:12px; }
+    .agenda-command { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .agenda-command .print-icon { grid-column:1/-1; }
+  }
+  @media (max-width:350px) {
+    main { padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px)); }
+    .compact-screen > .panel,#extra > .panel { padding:10px; }
+    #calScreen .calendar-panel { padding:8px 6px; }
+    .cockpit-panel,.settings-panel { padding:2px!important; }
+    .formgrid,.prod-editor-grid { gap:8px; }
+    .cal-agenda-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .cal-agenda-actions button:last-child { grid-column:1/-1; }
+  }
+  @media (max-height:460px) and (orientation:landscape) {
+    header { padding-block-start:calc(5px + env(safe-area-inset-top,0px)); padding-block-end:5px; }
+    nav.nav { padding-top:3px; }
+    dialog,#editor,#workEditor,#productionEditor,#voiceDialog,#printPreview { max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px); }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+  }
+}

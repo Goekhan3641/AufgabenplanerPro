@@ -1,0 +1,467 @@
+PRÜFPROTOKOLL V6.1.4 – UI/UX Update
+Ausführung: Chromium / simulierte IndexedDB (und Sprachereignisse).
+Direkte Navigation wurde durch die Umgebung blockiert. Kein nativer Safari-/Offline-Test.
+Alle Regressionstests wurden mit neuer Designschicht ausgeführt. Die Druck-/Werkzeugsuite wurde wegen eines Zeitlimits beim parallelen Lauf erfolgreich einzeln wiederholt.
+
+test_cockpit_v61.py.log
+PASS home quick link and actual counts
+PASS home click opens cockpit and active navigation
+PASS correct four KPI values
+PASS weighted 30 day OEE = 80%, open faults 1
+PASS missing OEE not displayed as 0 or 100%
+PASS open events exclude done
+PASS layout 320x568: no horizontal overflow, nav visible and actionable
+PASS layout 375x667: no horizontal overflow, nav visible and actionable
+PASS layout 390x844: no horizontal overflow, nav visible and actionable
+PASS layout 430x932: no horizontal overflow, nav visible and actionable
+PASS layout 844x390: no horizontal overflow, nav visible and actionable
+PASS layout 1024x768: no horizontal overflow, nav visible and actionable
+PASS fault quick entry opens real editor
+PASS KVP quick entry opens real editor
+PASS OEE details exact line and 30 day filter
+PASS existing handover report and export preserved
+PASS existing engineering module links preserved
+PASS existing analysis links preserved
+PASS KPI opens actual record list
+PASS maintenance KPI filters due records
+PASS KVP KPI filters active records
+PASS read-only UI leaves database unchanged
+PASS no JavaScript page errors
+23 Cockpit-Prüfungen bestanden (simulierte Datenbank).
+
+
+test_engineering_settings_v61.py.log
+PASS settings initial three primary actions
+PASS no duplicate backup controls visible
+PASS retained recovery and technical export
+PASS settings 320x568 without overflow
+PASS settings 390x844 without overflow
+PASS settings 430x932 without overflow
+PASS settings 844x390 without overflow
+PASS recovery expands and history is visible
+PASS manual recovery created and expansion preserved
+PASS original backup, import, calendar and print handlers are reachable
+PASS integrity button works
+PASS RPN calculation before 120 after 32
+PASS invalid FMEA scores rejected
+PASS SPC decimal comma, spec counts, I limits
+PASS invalid SPC sample rejected
+PASS inverted SPC spec rejected
+PASS single SPC sample no control limit
+PASS SMED absolute and relative downtime change
+PASS 8D close without evidence blocked
+PASS SPC live preview and chart
+PASS SPC real UI saves and chart in list
+PASS all four new record types stored and roundtrip validated
+PASS new data survives restart
+PASS future backups fail safely
+PASS diagnosis matches verified knowledge only plus recorded faults
+PASS diagnosis UI labels source reliability
+PASS no JavaScript runtime errors
+27 neue Prüfungen bestanden (simulierte IndexedDB).
+
+
+test_parameters_v61.py.log
+PASS legacy SPC without added profile field
+PASS no fabricated parameter settings
+PASS reference required for release
+PASS reversed limits reject save
+PASS profile creation saved with revision and real entered values
+PASS documented out-of-tolerance actual shown
+PASS SPC imports profile name, unit, station and bounds
+PASS linked limits locked
+PASS inclusive boundaries and individual NIO
+PASS SPC dialog fits 320px
+PASS SPC dialog fits 390px
+PASS SPC dialog fits 844px
+PASS stored historical snapshot
+PASS revision inherits identity but resets release
+PASS draft keeps released revision active
+PASS new active revision does not change older SPC
+PASS existing bound SPC cannot rebind
+PASS archive prevents use in new SPC
+PASS backup preserves all revisions and profile linkage
+PASS tampered snapshot rejected
+PASS duplicate revision rejected
+PASS restart retains history
+PASS asset timeline contains legacy and new entries
+PASS global search includes tasks, faults, projects, notes
+PASS 7-day technical report exact period and line
+PASS report renders documented minutes and missing OEE
+PASS no bounds never claims I.O.
+PASS verified error code requires source
+PASS manufacturer lookup in verified diagnostics
+PASS draft code not surfaced as verified
+PASS no errors
+31 V6.0 Prüfungen bestanden (simulierte IndexedDB).
+
+
+test_performance_v61.py.log
+PASS V5.6 original baseline saved
+BASELINE reminder DOM cards 10
+BASELINE series DOM cards 10
+PASS existing DB revision unchanged, no legacy reimport
+PASS all database stores unchanged after version switch
+PASS 4000 reminders: at most 10 cards and correct pager
+PASS reminder next page
+PASS 150 series: at most 10 cards
+PASS series next page
+PASS calendar all month counts equal direct reference
+PASS calendar week jump correct
+PASS project name search still finds all tasks
+PASS pending search cannot redraw hidden screen after navigation
+PASS work search indexed
+PASS work index refreshed after save
+PASS production search and linked source lookup
+PASS Pareto all dates includes complete history
+PASS large database intact after work edit
+PASS local performance measurements available
+PASS no browser page errors
+18 zusätzliche Prüfungen bestanden (simulierte Datenbank).
+
+
+test_photos_v61.py.log
+PASS initial photo area collapsed
+PASS compressed image 1600px and JPEG
+PASS photo edits uncommitted
+PASS enlarge image
+PASS photo editor 320x568 no horizontal overflow
+PASS photo editor 390x844 no horizontal overflow
+PASS photo editor 430x932 no horizontal overflow
+PASS photo editor 844x390 no horizontal overflow
+PASS actual work UI persists caption and photo
+PASS list displays photo count
+PASS JSON export/import full image roundtrip
+PASS restart retains attachment
+PASS cancel discards image removal
+PASS over-limit selection rejected intact
+PASS SVG excluded
+PASS multiple local images and limit reached
+PASS three persisted images
+PASS backup recovery point includes images
+PASS remove and save persists only remaining images
+PASS restore restores removed image
+PASS invalid backup MIME, duplicate, oversize and malformed JPEG rejected
+PASS old records remain without added empty field
+PASS optional production metadata collapsed
+PASS KVP later phases collapsed
+PASS production image and hidden metadata both saved
+PASS rare follow-up actions collapsed
+PASS all five data groups roundtrip and image count
+PASS no JavaScript runtime errors
+28 neue Bild- und Formulartests bestanden (simulierte IndexedDB).
+
+
+test_tools_print_v61-rerun.log
+PASS V6.0 data opens in V6.1 without migration loss
+PASS work tabs include Werkzeuge
+PASS tools home lists 9 tools and 3 links (Druckcenter, Nutzenrechner, Sprachsteuerung)
+PASS cockpit offers handover print and tools
+PASS OEE tool matches independent formula
+PASS OEE tool rejects performance above 100 %
+PASS OEE transfer opens prefilled shift editor
+PASS OEE transfer saved and persisted
+PASS customer takt 450 min / 900 pcs = 30 s
+PASS cycle above takt warns
+PASS order forecast 1000 × 3.6 s / 80 % = 75 min, end 07:15
+PASS average OEE of line transferred into forecast
+PASS night shift over midnight: 8:00 h gross, 450 min net
+PASS net time handed to OEE tool
+PASS downtime 08:10–09:05 = 55 min
+PASS fault editor prefilled with duration and start
+PASS fault with tool duration saved
+PASS time conversion 90 min = 1:30 = 1,5 h
+PASS scrap 0,25 %, 2.500 PPM, FPY 99,25 %
+PASS DPMO 500 and sigma level vs Python NormalDist
+PASS inverse normal accurate to 1e-6
+PASS normal CDF accurate to 1e-6
+PASS Cp/Cpk/Ppk from SPC record match Python
+PASS capability shows histogram
+PASS small sample warning
+PASS invalid value rejected with line number
+PASS MTBF/MTTR match Python from records
+PASS faults without duration flagged
+PASS manual operating hours used
+PASS 1 bar = 14,5038 psi = 100 kPa
+PASS 100 °C = 212 °F = 373,15 K
+PASS 10 Nm = 7,37562 lbf·ft
+PASS Ohm: 230 V / 100 Ω = 2,3 A, 529 W
+PASS three-phase power √3·U·I·cosφ
+PASS empty checklist template rejected
+PASS more than 60 checklist items rejected
+PASS template saved and back on checklist tool
+PASS checklist templates hidden from Optimierung tiles
+PASS run shows three items
+PASS unrated items block saving
+PASS progress counter
+PASS checklist result stored as open shift-log entry
+PASS follow-up offers fault for n.i.O. item
+PASS fault prefilled from checklist
+PASS checklist template in backup roundtrip
+PASS print center lists all reports
+PASS every report builds a preview
+PASS every stored record prints as single report
+PASS task print honours status filter
+PASS list print honours kind, status and line
+PASS phone preview keeps selection collapsed with summary
+PASS changing a preview option rebuilds the document
+PASS print uses dedicated print root
+PASS print media shows only the document
+PASS afterprint restores normal view
+PASS handover print has signature fields and open points
+PASS blank checklist form with write-in fields
+PASS SPC record print contains chart and all values
+PASS print preview 320x568 without horizontal page overflow
+PASS print preview 390x844 without horizontal page overflow
+PASS print preview 430x932 without horizontal page overflow
+PASS print preview 844x390 without horizontal page overflow
+PASS tools 320x568 without horizontal overflow
+PASS tools 390x844 without horizontal overflow
+PASS tools 844x390 without horizontal overflow
+PASS work editor offers print
+PASS duplicate opens copy with today and open status
+PASS duplicate saved as new record, original unchanged
+PASS production duplicate without history and execution date
+PASS parameter profiles cannot be duplicated (use revisions)
+PASS shift names classified (Früh/Spät/Nacht/Frei, F/S/N, eigene)
+PASS calendar cells coloured by shift with short tag
+PASS legend lists shifts of the pattern
+PASS agenda shows today without selection, sorted by time
+PASS tapped day shows its due actions and shift chip
+PASS agenda checkbox completes task and persists
+PASS swipe left shows next month
+PASS + Aufgabe pre-fills focused day
+PASS calendar 320x568 without horizontal overflow, cells at least 34 px
+PASS calendar 390x844 without horizontal overflow, cells at least 34 px
+PASS without shift plan cells stay neutral and legend shows no shifts
+PASS Mehr menu offers Druckcenter and Werkzeuge
+PASS print previews and calculators do not write
+PASS V6.1 snapshot version and future versions rejected
+PASS header shows version 6.1
+PASS no JavaScript runtime errors
+86 V6.1 Prüfungen bestanden (Werkzeuge, Checklisten, Druck; simulierte IndexedDB).
+
+
+test_v61.py.log
+PASS V5.3 migration all five data groups
+PASS original, rescue and recovery preserved
+PASS actual task dialog save
+PASS new task persisted independently
+PASS old localStorage stays exact
+PASS stable snapshot revalidation
+PASS record-level update only
+PASS forced recovery point
+PASS rollback on injected transaction error
+PASS retry after rollback
+PASS production save
+PASS duplicate OEE rejected
+PASS restore backup atomic
+PASS raw diagnostic dump
+PASS repeat boot does not reimport legacy
+PASS ten point rotation with original retained
+PASS invalid imported backup rejected
+PASS revision conflict blocks stale writer
+PASS no page errors
+PASS fresh install
+PASS malformed legacy
+PASS partially damaged legacy
+22 Prüfungen bestanden (Testdouble, keine native IndexedDB).
+
+
+test_voice_v61.py.log
+PASS V6.0 data opens, voice settings default empty
+PASS versteht: Aufgabe Audit vorbereiten morgen um 9 Uhr wichtig
+PASS versteht: Termin Zahnarzt am 12. Januar um halb drei
+PASS versteht: Erinnere mich Freitag um 14 Uhr an die Schichtplanung
+PASS versteht: Störung an EMO Station 20 Greifer verliert Teil 15 Minuten
+PASS versteht: Störung an M B G L Station zwanzig Lichtschranke verschmutzt zwanzig Minuten
+PASS versteht: Druckluft an emo fällt ab eine halbe Stunde Stillstand
+PASS versteht: Schichtbuch Materialwechsel Charge 4711 erledigt
+PASS versteht: Maßnahme Sensor tauschen an FAL bis Freitag verantwortlich Weber
+PASS versteht: Übergabe Charge an Linie MBGL nachfüllen
+PASS versteht: KVP Rüstzeit an FAL reduzieren
+PASS versteht: Notiz Kamera an Station 30 prüfen
+PASS versteht: Neue Aufgabe Angebot prüfen im Thema Finanzen nächsten Montag
+PASS versteht: Termin Besprechung am 3.2. um 10:30
+PASS versteht: Aufgabe Ölwechsel in 2 Wochen
+PASS versteht: Aufgabe Bericht schreiben um viertel vor acht morgens
+PASS versteht: Öffne Kalender
+PASS versteht: Zeig mir die Werkzeuge
+PASS versteht: Drucke Schichtübergabe
+PASS versteht: Suche Lichtschranke
+PASS completion finds matching open task
+PASS completion tolerates small deviations (justiert/justieren)
+PASS German number words incl. compounds
+PASS articles are not turned into numbers
+PASS month name without year lies in the future for tasks, in the past for faults
+PASS corrections replace whole words only, case-insensitive
+PASS diff learns replaced words
+PASS header microphone opens dialog and starts listening
+PASS after a pause listening ends by itself with the recognised text
+PASS recognised text shown and interpreted
+PASS edited text proposes rules to remember
+PASS learned corrections persisted in database
+PASS corrections part of backup roundtrip
+PASS corrected field values are saved (title, line, minutes)
+PASS result offers undo, open, next command
+PASS undo removes the created record
+PASS learned corrections applied to next recognition
+PASS changing the action re-interprets as Maßnahme
+PASS Maßnahme saved with corrected owner
+PASS task saved with date, time, type, priority and persisted
+PASS completion shows candidate selection
+PASS task marked done by voice
+PASS „Im Editor öffnen“ hands values to the regular editor
+PASS dialog opened with text does not start listening
+PASS early ends before/while speaking are bridged by automatic restart
+PASS repeated/cumulative results are not duplicated
+PASS missing end event: watchdog frees the microphone
+PASS microphone works again right after a hung session
+PASS double tap starts only one recording
+PASS tap while listening stops and keeps text
+PASS speech is appended to text already typed
+PASS microphone permission denied: clear hint, no endless retries
+PASS start exception (microphone busy) handled, button usable
+PASS microphone that never starts times out with a hint
+PASS after a failure the dialog does not auto-start again
+PASS closing the dialog while listening releases the microphone
+PASS running speech output is stopped before listening
+PASS diagnosis shows recognition status and last error
+PASS navigation command opens calendar and closes dialog
+PASS print command opens print preview
+PASS search command fills global search
+PASS corrections can be added and removed manually
+PASS case-only corrections are kept (Emo → EMO)
+PASS invalid or duplicate rules are dropped on load
+PASS read-aloud option stored
+PASS voice dialog 320x568 fits without horizontal overflow
+PASS voice dialog 390x844 fits without horizontal overflow
+PASS voice dialog 844x390 fits without horizontal overflow
+PASS header stays one line with microphone at 320px
+PASS header stays one line with microphone at 390px
+PASS header stays one line with microphone at 430px
+PASS no JavaScript runtime errors
+PASS without speech API: dictation hint, typing works
+PASS microphone button focuses text field for keyboard dictation
+PASS typed/dictated command saved without speech API
+PASS no JavaScript runtime errors without speech API
+76 Sprachsteuerungs-Prüfungen bestanden (simulierte Spracherkennung und IndexedDB).
+
+
+test_ui_v614.py
+PASS Start 320x568
+PASS Kalender 320x568
+PASS Aufgaben 320x568
+PASS Arbeit 320x568
+PASS Mehr 320x568
+PASS Sicherung 320x568
+PASS Druckcenter 320x568
+PASS Werkzeuge 320x568
+PASS Parameter 320x568
+PASS SPC 320x568
+PASS Dialog Aufgabe 320x568
+PASS Dialog Störung 320x568
+PASS Dialog KVP 320x568
+PASS Dialog Parameter 320x568
+PASS Dialog SPC 320x568
+PASS Dialog Sprache 320x568
+PASS Dialog Druckvorschau 320x568
+PASS Start 375x667
+PASS Kalender 375x667
+PASS Aufgaben 375x667
+PASS Arbeit 375x667
+PASS Mehr 375x667
+PASS Sicherung 375x667
+PASS Druckcenter 375x667
+PASS Werkzeuge 375x667
+PASS Parameter 375x667
+PASS SPC 375x667
+PASS Dialog Aufgabe 375x667
+PASS Dialog Störung 375x667
+PASS Dialog KVP 375x667
+PASS Dialog Parameter 375x667
+PASS Dialog SPC 375x667
+PASS Dialog Sprache 375x667
+PASS Dialog Druckvorschau 375x667
+PASS Start 390x844
+PASS Kalender 390x844
+PASS Aufgaben 390x844
+PASS Arbeit 390x844
+PASS Mehr 390x844
+PASS Sicherung 390x844
+PASS Druckcenter 390x844
+PASS Werkzeuge 390x844
+PASS Parameter 390x844
+PASS SPC 390x844
+PASS Dialog Aufgabe 390x844
+PASS Dialog Störung 390x844
+PASS Dialog KVP 390x844
+PASS Dialog Parameter 390x844
+PASS Dialog SPC 390x844
+PASS Dialog Sprache 390x844
+PASS Dialog Druckvorschau 390x844
+PASS Start 430x932
+PASS Kalender 430x932
+PASS Aufgaben 430x932
+PASS Arbeit 430x932
+PASS Mehr 430x932
+PASS Sicherung 430x932
+PASS Druckcenter 430x932
+PASS Werkzeuge 430x932
+PASS Parameter 430x932
+PASS SPC 430x932
+PASS Dialog Aufgabe 430x932
+PASS Dialog Störung 430x932
+PASS Dialog KVP 430x932
+PASS Dialog Parameter 430x932
+PASS Dialog SPC 430x932
+PASS Dialog Sprache 430x932
+PASS Dialog Druckvorschau 430x932
+PASS Start 844x390
+PASS Kalender 844x390
+PASS Aufgaben 844x390
+PASS Arbeit 844x390
+PASS Mehr 844x390
+PASS Sicherung 844x390
+PASS Druckcenter 844x390
+PASS Werkzeuge 844x390
+PASS Parameter 844x390
+PASS SPC 844x390
+PASS Dialog Aufgabe 844x390
+PASS Dialog Störung 844x390
+PASS Dialog KVP 844x390
+PASS Dialog Parameter 844x390
+PASS Dialog SPC 844x390
+PASS Dialog Sprache 844x390
+PASS Dialog Druckvorschau 844x390
+PASS Start 1024x768
+PASS Kalender 1024x768
+PASS Aufgaben 1024x768
+PASS Arbeit 1024x768
+PASS Mehr 1024x768
+PASS Sicherung 1024x768
+PASS Druckcenter 1024x768
+PASS Werkzeuge 1024x768
+PASS Parameter 1024x768
+PASS SPC 1024x768
+PASS Dialog Aufgabe 1024x768
+PASS Dialog Störung 1024x768
+PASS Dialog KVP 1024x768
+PASS Dialog Parameter 1024x768
+PASS Dialog SPC 1024x768
+PASS Dialog Sprache 1024x768
+PASS Dialog Druckvorschau 1024x768
+PASS help collapsed, all three original articles retained
+PASS three primary recovery actions preserved
+PASS card radius and header/nav color unified
+PASS help opens by touch/click
+PASS reduced motion preference respected
+PASS screen UI tokens do not leak into print
+PASS view/dialog inspection does not write database
+PASS no JS page errors
+110 UI checks passed (Chromium; mock IndexedDB).
+
+
+Gesamt: 421 bestandene Prüfungen.
+Quellvergleich: DB, Produktion, Werkzeuge, Sprache, Druck, Manifest und ursprüngliche CSS unverändert.
+CSS-Syntax und Cache-Manifest validiert.

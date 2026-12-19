@@ -3050,7 +3050,7 @@ function renderHub(panel, head) {
     const children = [...c.children];
     const byName = name => children.find(el=>el.tagName==="BUTTON"&&el.textContent===name);
     const status = node("section", undefined, "settings-status");
-    status.append(node("span", "VERSION 6.1 · PRODUCTION MANAGEMENT", "settings-kicker"), node("h3", dbReady&&storageOK&&!storageBlocked ? "Datenbank bereit" : "Speicher prüfen"),node("p", dbUpdated?"Letzte Speicherung: "+localStamp(dbUpdated):"Noch keine Speicherung", "muted"));
+    status.append(node("span", "VERSION 6.1.4 · PRODUCTION MANAGEMENT", "settings-kicker"), node("h3", dbReady&&storageOK&&!storageBlocked ? "Datenbank bereit" : "Speicher prüfen"),node("p", dbUpdated?"Letzte Speicherung: "+localStamp(dbUpdated):"Noch keine Speicherung", "muted"));
     c.prepend(status);
     const frequent = ["Datensicherung teilen", "Sicherung laden", "App aktualisieren"];
     for (const name of frequent) {const b=byName(name);if(b)primary.append(b);}
@@ -3069,6 +3069,10 @@ function renderHub(panel, head) {
     infoCard.append(node("h3","Sicherung & Update"),primary,node("p","Daten und Bilder bleiben lokal. JSON-Sicherung außerhalb der App ablegen.","muted"));
     c.append(infoCard,recovery.details,tools.details,advanced.details);
     const help61=node("details",undefined,"settings-help");help61.append(node("summary","Neu in V6.1: Werkzeuge & Druckcenter"),node("p","Arbeit → Werkzeuge: OEE-, Takt-, Schichtzeit-, Qualitäts-, Prozessfähigkeits-, MTBF/MTTR-, Einheiten- und Elektro-Rechner sowie Checklisten. Ergebnisse werden nur auf ausdrücklichen Wunsch als Eintrag übernommen. Mehr → Druckcenter: Berichte, Listen und Formulare mit Vorschau; einzelne Einträge über Weitere Aktionen → Drucken. PDF über den Druckdialog (iPhone: Teilen → In Dateien sichern).","muted"));c.append(help61);const helpVoice=node("details",undefined,"settings-help");helpVoice.append(node("summary","Sprachsteuerung"),node("p","Mikrofon oben rechts oder Mehr → Sprachsteuerung. Befehl sprechen (z. B. „Störung an EMO Station 20 Greifer verliert Teil 15 Minuten“), Text und Interpretation prüfen und korrigieren, dann Ausführen. Geänderte Wörter mit „Korrektur merken“ speichern – sie werden künftig automatisch ersetzt. Ohne Browser-Spracherkennung das Diktat der iPhone-Tastatur nutzen.","muted"));c.append(helpVoice);const help60=node("details",undefined,"settings-help");help60.append(node("summary","Kurzanleitung V6.0"),node("p","Arbeit → Optimierung → Prozessparameter & Grenzwerte: Profil anlegen, Vorgabereferenz dokumentieren, Freigegeben auswählen. Messreihe erfassen übernimmt die gespeicherten Grenzen. Neue Revision statt Überschreiben. Keine Maschinensteuerung. Vollständige PDF-Anleitung befindet sich im Vollpaket.","muted"));c.append(help60);
+    // UI 6.1.4: keep all instructions, but group them behind one disclosure.
+    const helpGroup=node("details",undefined,"settings-help settings-help-group");
+    const helpSummary=node("summary");helpSummary.append(node("span","Hilfe & Bedienung"),node("span","⌄","settings-chevron"));
+    const helpBody=node("div",undefined,"settings-body");helpBody.append(help61,helpVoice,help60);helpGroup.append(helpSummary,helpBody);c.append(helpGroup);
     for(const name of utilityNames){const b=byName(name);if(b)tools.body.append(b);}
     const legacy = node("details",undefined,"settings-help");legacy.append(node("summary","Altbestände & Notfallexport"));const legacyBox=node("div",undefined,"settings-body");legacy.append(legacyBox);
     const legacyLabels=["V5.3-Original exportieren","Aktuellen Altbestand exportieren","Altes Sicherungsarchiv exportieren","Alte Rettungskopie exportieren","Datenbank-Rohdaten exportieren (Notfall)","Gespeicherten Datenstand exportieren"];
