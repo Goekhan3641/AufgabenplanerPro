@@ -105,6 +105,24 @@ function shiftFor(k) {
   if (!n) return "";
   return shifts.pattern[((dayDiff(k, shifts.anchor) % n) + n) % n];
 }
+// V6.1: Schichtart aus dem frei eingetragenen Schichtnamen ableiten (Farbe im Kalender).
+function shiftKind(label) {
+  const x = String(label || "").trim().toLocaleLowerCase("de");
+  if (!x) return "";
+  if (/^(frei|urlaub|off|ruhe|ru$|u$|x$|-|–)/.test(x)) return "off";
+  if (/^(f$|fr$|fr(ü|ue)h|early|morgen)/.test(x)) return "early";
+  if (/^(s$|sp$|sp(ä|ae)t|late|mittag)/.test(x)) return "late";
+  if (/^(n$|na$|nacht|night)/.test(x)) return "night";
+  return "other";
+}
+function shiftShort(label) {
+  const k = shiftKind(label);
+  if (k === "off") return "frei";
+  if (k === "early") return "F";
+  if (k === "late") return "S";
+  if (k === "night") return "N";
+  return String(label || "").trim().slice(0, 4);
+}
 function monday(k) {
   const d = parseDay(k);
   return plusDays(k, -((d.getDay() + 6) % 7));
@@ -1006,27 +1024,25 @@ function compactInit() {
   cal.prepend(monthWrap);
   const hint = cal.querySelector(".calendar-hint");
   hint.querySelector("p").remove();
-  const dayLabel = node("span", "Tag auswählen", "muted");
-  dayLabel.id = "compactDayLabel";
-  const dayOpen = button(
-    "Aufgaben öffnen",
-    () => {
-      if (selectedDay) quickAgenda("all", selectedDay);
-    },
-    "primary",
-  );
-  dayOpen.id = "dayOpen";
+  hint.hidden = true;
   const legend = node("div", undefined, "calendar-legend");
-  legend.append(
-    node("span", "● Themenfarbe", "legend-topic"),
-    node("span", "! Priorität hoch", "legend-urgent"),
-    node("span", "✓ Erledigt", "legend-done"),
-  );
-  const preview = node("div", undefined, "calendar-preview");
-  preview.id = "calendarPreview";
-  hint.prepend(dayLabel, preview, dayOpen);
-  $("addForDay").textContent = "+ Aufgabe";
-  hint.before(legend);
+  legend.id = "calendarLegend";
+  const agendaBox = node("section", undefined, "cal-agenda");
+  agendaBox.id = "calendarAgenda";
+  agendaBox.setAttribute("aria-live", "polite");
+  hint.before(legend, agendaBox);
+  // Wischen wechselt den Monat.
+  let touch = null;
+  $("calendar").addEventListener("touchstart", (e) => {
+    const t = e.changedTouches[0];
+    touch = { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+  $("calendar").addEventListener("touchend", (e) => {
+    if (!touch) return;
+    const t = e.changedTouches[0], dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 45) shiftMonth(dx < 0 ? 1 : -1);
+  }, { passive: true });
   const tasksScreen = node("section", undefined, "compact-screen");
   tasksScreen.id = "tasksScreen";
   tasksScreen.append(agendaPanel);
@@ -1162,43 +1178,72 @@ function syncCalendarMode() {
         String(x.dataset.calMode === calendarMode),
       ),
     );
-  const hint = $("compactDayLabel");
-  const preview = $("calendarPreview");
-  preview.replaceChildren();
-  if (selectedDay) {
-    const items = sortAgenda(data.filter((t) => t.date === selectedDay)),
-      w = isoWeek(selectedDay);
-    hint.textContent =
-      parseDay(selectedDay).toLocaleDateString("de-DE", {
-        weekday: "long",
-        day: "numeric",
-        month: "short",
-      }) +
-      ` · KW ${w.week} · ${items.length} ${items.length === 1 ? "Eintrag" : "Einträge"}`;
-    if (items.length) {
-      const t = items[0],
-        line = button("", () => openEditor(t), "calendar-preview-row");
-      const dot = node("span", undefined, "dot");
-      dot.style.backgroundColor = topicColor(t.topic);
-      line.append(
-        dot,
-        node("span", t.title, "preview-title"),
-        node("span", active(t) ? t.time || "Offen" : "✓", "preview-time"),
-      );
-      preview.append(line);
-      if (items.length > 1)
-        preview.append(node("span", `+ ${items.length - 1} weitere`, "muted"));
-    } else
-      preview.append(node("span", "Keine Aufgaben für diesen Tag.", "muted"));
-  } else {
-    hint.textContent = "Tag auswählen";
-    preview.append(
-      node("span", "Tippe auf einen Tag oder eine Kalenderwoche.", "muted"),
-    );
+  calendarAgenda();
+}
+// V6.1: Kalender-Fokus = gewählter Tag, sonst heute (bzw. 1. des angezeigten Monats).
+function calendarFocus() {
+  if (selectedDay) return selectedDay;
+  const t = todayKey();
+  return +t.slice(0, 4) === year && +t.slice(5, 7) - 1 === month ? t : `${year}-${pad(month + 1)}-01`;
+}
+function calendarAgenda() {
+  const root = $("calendarAgenda");
+  if (!root) return;
+  const day = calendarFocus(),
+    w = isoWeek(day),
+    sh = shiftFor(day),
+    items = data.filter((t) => t.date === day).sort((a, b) => (a.time || "99").localeCompare(b.time || "99") || a.title.localeCompare(b.title, "de"));
+  root.replaceChildren();
+  const head = node("div", undefined, "cal-agenda-head");
+  const title = node("h3", parseDay(day).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }));
+  const chips = node("div", undefined, "cal-agenda-chips");
+  if (sh) chips.append(node("span", sh, "cal-chip shift-" + shiftKind(sh)));
+  chips.append(node("span", "KW " + w.week, "cal-chip"));
+  if (day === todayKey()) chips.append(node("span", "Heute", "cal-chip today"));
+  head.append(title, chips);
+  root.append(head);
+  const list = node("div", undefined, "cal-agenda-list");
+  for (const t of items) {
+    const row = node("div", undefined, "cal-agenda-row" + (active(t) ? "" : " done"));
+    const cb = node("input");
+    cb.type = "checkbox";
+    cb.checked = !active(t);
+    cb.setAttribute("aria-label", `${t.title} als ${active(t) ? "erledigt" : "offen"} markieren`);
+    cb.onchange = () => {
+      t.status = cb.checked ? "done" : "open";
+      save();
+    };
+    const dot = node("span", undefined, "dot");
+    dot.style.backgroundColor = topicColor(t.topic);
+    const body = button("", () => openEditor(t), "cal-agenda-item");
+    body.append(node("span", t.time || (t.type === "Termin" ? "ganztägig" : "–"), "cal-time"), dot, node("span", t.title, "cal-title"));
+    if (t.priority === "high" && active(t)) body.append(node("span", "hoch", "cal-pill urgent"));
+    if (late(t)) body.append(node("span", "überfällig", "cal-pill urgent"));
+    row.append(cb, body);
+    list.append(row);
   }
-  $("dayOpen").disabled = !selectedDay;
-  $("addForDay").hidden = false;
-  $("addForDay").disabled = !selectedDay;
+  const tech = [
+    ...workRecords.filter((r) => r.kind === "action" && r.status !== "done" && r.due === day).map((r) => ["Maßnahme", r, () => openWorkEditor("action", r)]),
+    ...productionRecords.filter((r) => r.kind === "maintenance" && r.status !== "done" && nextMaintenance(r) === day).map((r) => ["Wartung", r, () => openProductionEditor("maintenance", r)]),
+  ];
+  for (const [label, r, fn] of tech) {
+    const row = node("div", undefined, "cal-agenda-row tech");
+    const body = button("", fn, "cal-agenda-item");
+    body.append(node("span", label, "cal-time"), node("span", r.title + (r.line ? " · " + r.line : ""), "cal-title"), node("span", "fällig", "cal-pill due"));
+    row.append(node("span", "⚙", "cal-tech-icon"), body);
+    list.append(row);
+  }
+  if (!items.length && !tech.length)
+    list.append(node("p", shiftKind(sh) === "off" ? "Frei – keine Einträge." : "Keine Einträge für diesen Tag.", "muted cal-empty"));
+  root.append(list);
+  const actions = node("div", undefined, "cal-agenda-actions");
+  const add = button("+ Aufgabe", () => openEditor(null, day), "primary");
+  add.id = "calAddDay";
+  const open = button("In Aufgabenliste", () => quickAgenda("all", day));
+  open.id = "dayOpen";
+  const weekBtn = button("Woche", () => openCalendarWeek(monday(day)));
+  actions.append(add, open, weekBtn);
+  root.append(actions);
 }
 function drawDashboard() {
   const k = todayKey();
@@ -1345,38 +1390,44 @@ function calendar() {
           }
           render();
         },
-        `day${d.getMonth() !== month ? " out" : ""}${i >= 5 ? " weekend" : " workday"}${key === today ? " today" : ""}${key === selectedDay ? " selected" : ""}${open.some((t) => t.priority === "high") ? " urgent-day" : ""}`,
+        `day${d.getMonth() !== month ? " out" : ""}${i >= 5 ? " weekend" : " workday"}${key === today ? " today" : ""}${key === calendarFocus() ? " selected" : ""}${open.some((t) => t.priority === "high") ? " urgent-day" : ""}${shiftFor(key) ? " shift-" + shiftKind(shiftFor(key)) : ""}`,
       );
       b.setAttribute(
         "aria-label",
-        `${fmt(key)}, ${open.length} offen, ${done} erledigt`,
+        `${fmt(key)}${shiftFor(key) ? ", " + shiftFor(key) : ""}, ${open.length} offen, ${done} erledigt`,
       );
-      b.setAttribute("aria-pressed", String(key === selectedDay));
+      b.setAttribute("aria-pressed", String(key === calendarFocus()));
       if (key === today) b.setAttribute("aria-current", "date");
-      const top = node("span", undefined, "day-top");
-      top.append(node("span", String(d.getDate()), "num"));
-      if (items.length)
-        top.append(node("span", String(items.length), "day-count"));
-      b.append(top);
+      b.append(node("span", String(d.getDate()), "num"));
       const sh = shiftFor(key);
-      if (sh) b.append(node("span", sh, "shift"));
-      if (items.length) {
-        const dots = node("span", undefined, "dots");
-        const colors = [...new Set(open.map((t) => topicColor(t.topic)))];
-        for (const color of colors.slice(0, 3)) {
-          const dot = node("span", undefined, "dot");
-          dot.style.backgroundColor = color;
-          dots.append(dot);
-        }
-        if (done) dots.append(node("span", "✓", "done-marker"));
-        if (open.some((t) => t.priority === "high"))
-          dots.append(node("span", "!", "urgent-marker"));
-        b.append(dots);
+      b.append(node("span", sh ? shiftShort(sh) : "", "shift-tag"));
+      const dots = node("span", undefined, "dots");
+      const colors = [...new Set(open.map((t) => topicColor(t.topic)))];
+      for (const color of colors.slice(0, 3)) {
+        const dot = node("span", undefined, "dot");
+        dot.style.backgroundColor = color;
+        dots.append(dot);
       }
+      if (open.some((t) => t.priority === "high"))
+        dots.append(node("span", "!", "urgent-marker"));
+      else if (items.length && !open.length) dots.append(node("span", "✓", "done-marker"));
+      b.append(dots);
       if (!matchMedia("(pointer:coarse)").matches)
         b.addEventListener("dblclick", () => openEditor(null, key));
       root.append(b);
     }
+  }
+  const legend = $("calendarLegend");
+  if (legend) {
+    legend.replaceChildren();
+    const seen = new Set();
+    for (const label of shifts.pattern) {
+      const k = shiftKind(label);
+      if (seen.has(label) || seen.size >= 5) continue;
+      seen.add(label);
+      legend.append(node("span", label, "cal-chip shift-" + k));
+    }
+    legend.append(node("span", "● Thema", "legend-topic"), node("span", "! hoch", "legend-urgent"), node("span", "✓ erledigt", "legend-done"));
   }
   const yg = $("yeargrid");
   yg.replaceChildren();

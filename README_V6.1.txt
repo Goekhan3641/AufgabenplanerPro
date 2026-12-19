@@ -31,6 +31,11 @@ Einzelne Einträge: im Eintrag > Weitere Aktionen > Drucken / PDF (alle Felder, 
 Druckknöpfe zusätzlich in: Aufgabenliste, Kanban, Wochenplan, Statistik, Schichtübergabe, Listen im Arbeitsbereich, OEE, Pareto, Technischer Bericht, Parameter, Anlagenakte, Parameterprofil, Cockpit (Schichtübergabe), Rechner („Ergebnis drucken“).
 Drucken ist rein lesend und verändert keine Daten.
 
+NEU: KALENDER (Kalender > Monat)
+- Kompakter Monat, Tage nach Schicht eingefärbt (Früh gelb, Spät violett, Nacht blau, Frei dunkel, eigene Schichtnamen türkis) mit Kürzel F/S/N/frei, Themenpunkte, „!“ hohe Priorität, „✓“ alles erledigt. Die Farben ergeben sich automatisch aus den Namen im Schichtplan.
+- Tagesagenda direkt unter dem Monat: ohne Auswahl heute, sonst der angetippte Tag; Einträge nach Uhrzeit, abhaken per Kästchen, fällige Maßnahmen und Wartungen des Tages. Knöpfe + Aufgabe, In Aufgabenliste, Woche.
+- Wischen nach links/rechts wechselt den Monat. Legende zeigt die Schichten des eigenen Schichtplans.
+
 WEITERE VERBESSERUNGEN
 - Duplizieren: Arbeits- und Optimierungseinträge als neuen Entwurf kopieren (heutiges Datum, Status offen; ohne Bilder, Wartungshistorie und Parameterbindung). Parameterprofile weiterhin nur über neue Revisionen.
 - Schnellzugriffe: Cockpit „Schichtübergabe drucken“ und „Werkzeuge & Rechner“; Mehr-Menü „Druckcenter“ und „Werkzeuge“; Arbeit mit fünftem Bereich „Werkzeuge“.
@@ -39,5 +44,5 @@ WEITERE VERBESSERUNGEN
 
 DATENBANK UND TESTGRENZEN
 Unveränderte IndexedDB-Datenbankadresse und Objektstores; keine Migration nötig. Neue Art „checklist“ im vorhandenen Produktionsdatenspeicher; Checklisten-Vorlagen sind Teil der vollständigen JSON-Sicherung, Prüfergebnisse liegen im Schichtbuch. Datenstand-Version 6.1: V6.0 kann V6.1-Sicherungen nicht laden (kein Downgrade).
-224 automatisierte Prüfungen in Chromium mit simuliertem IndexedDB-Backend (149 Regression inkl. echter V6.0→V6.1-Übernahme, 75 neu für Werkzeuge, Checklisten, Druck, Duplizieren). Zusätzlich in Chromium mit echter IndexedDB: Speichern, Neustart, Service-Worker-Cache aller 16 Dateien und Offline-Start.
+235 automatisierte Prüfungen in Chromium mit simuliertem IndexedDB-Backend (149 Regression inkl. echter V6.0→V6.1-Übernahme, 86 neu für Werkzeuge, Checklisten, Druck, Duplizieren, Kalender). Zusätzlich in Chromium mit echter IndexedDB: Speichern, Neustart, Service-Worker-Cache aller 16 Dateien (Cache 6.1.1) und Offline-Start.
 Offen: natives Safari/iOS (IndexedDB, Druckdialog/AirPrint, PDF-Export, Seitenformat @page), HEIC/Kamera, GitHub-Pages-Update. Kein Nachweis einer vollständigen Produktionsfreigabe. Rechenwerkzeuge sind Hilfsmittel; Ergebnisse vor betrieblicher Verwendung fachlich prüfen.

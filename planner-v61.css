@@ -3363,3 +3363,82 @@ dialog::backdrop {
 .editor-actions>.tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 0 10px;}
 .editor-actions>.tools button {min-width:0;min-height:44px;overflow-wrap:anywhere;white-space:normal;}
 #workEditor .footer,#productionEditor .footer {display:grid;grid-template-columns:1fr 1.4fr;gap:8px;z-index:4;}
+
+/* ===== V6.1 Kalender: Monat mit Schichtfarben + Tagesagenda ===== */
+#calScreen #calendar { grid-template-columns: 22px repeat(7, minmax(0, 1fr)); gap: 4px; }
+#calScreen #calendar .kw-head { font-size: 9px; color: #6f8aa8; }
+#calScreen #calendar .kw-cell { background: transparent; border: 0; color: #6f8aa8; font-weight: 600; font-size: 10px; min-height: 0; }
+#calScreen #calendar .kw-current { color: #9ee9f4; background: transparent; }
+#calScreen #calendar .weekend-head { color: #b9cee8; }
+#calScreen #calendar .day {
+  display: grid; grid-template-rows: auto auto 7px; justify-items: center; align-content: start; gap: 1px;
+  min-height: 52px; padding: 5px 1px 4px; border-radius: 10px;
+  background: #13233a; border: 1px solid #22364f; position: relative;
+}
+#calScreen #calendar .day.weekend { background: #13233a; border-color: #22364f; }
+#calScreen #calendar .day .num { font-size: 15px; font-weight: 650; line-height: 1.1; color: #eef5ff; }
+#calScreen #calendar .day .shift-tag { font-size: 9.5px; font-weight: 700; letter-spacing: .02em; line-height: 1.2; min-height: 11px; color: #9fb6cf; max-width: 100%; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+#calScreen #calendar .day .dots { display: flex; gap: 2px; justify-content: center; align-items: center; height: 7px; margin: 0; }
+#calScreen #calendar .day .dot { width: 5px; height: 5px; border-radius: 50%; }
+#calScreen #calendar .day .urgent-marker { color: #ff8e9c; font-size: 9px; font-weight: 800; line-height: 1; }
+#calScreen #calendar .day .done-marker { color: #79e3b4; font-size: 9px; line-height: 1; }
+/* Schichtfarben */
+#calScreen #calendar .day.shift-early { background: #3a2f17; border-color: #6e5626; }
+#calScreen #calendar .day.shift-early .shift-tag { color: #ffd27a; }
+#calScreen #calendar .day.shift-late { background: #2d2350; border-color: #54468f; }
+#calScreen #calendar .day.shift-late .shift-tag { color: #c9b8ff; }
+#calScreen #calendar .day.shift-night { background: #12305a; border-color: #2c5a95; }
+#calScreen #calendar .day.shift-night .shift-tag { color: #9cc9ff; }
+#calScreen #calendar .day.shift-off { background: #141c27; border-color: #222d3b; }
+#calScreen #calendar .day.shift-off .shift-tag { color: #7d8ea3; font-weight: 600; }
+#calScreen #calendar .day.shift-other { background: #133a3a; border-color: #2a6966; }
+#calScreen #calendar .day.shift-other .shift-tag { color: #8fe7dc; }
+#calScreen #calendar .day.out { opacity: .38; }
+#calScreen #calendar .day.today { border: 2px solid #69e4ef; padding: 4px 0 3px; }
+#calScreen #calendar .day.selected { background: #e9f3ff; border-color: #e9f3ff; box-shadow: 0 0 0 2px #69c3ff66; }
+#calScreen #calendar .day.selected .num { color: #0d1b2c; }
+#calScreen #calendar .day.selected .shift-tag { color: #2b4566; }
+#calScreen #calendar .day.urgent-day:not(.selected):not(.today) { border-color: #22364f; }
+#calScreen #calendar .day.shift-early.urgent-day:not(.selected):not(.today) { border-color: #6e5626; }
+#calScreen #calendar .day.shift-late.urgent-day:not(.selected):not(.today) { border-color: #54468f; }
+#calScreen #calendar .day.shift-night.urgent-day:not(.selected):not(.today) { border-color: #2c5a95; }
+/* Legende */
+#calScreen .calendar-legend { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 10px 2px 4px; font-size: 11.5px; }
+.cal-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #1b2c43; color: #b9cee8; border: 1px solid #2d4662; }
+.cal-chip.shift-early { background: #3a2f17; color: #ffd27a; border-color: #6e5626; }
+.cal-chip.shift-late { background: #2d2350; color: #c9b8ff; border-color: #54468f; }
+.cal-chip.shift-night { background: #12305a; color: #9cc9ff; border-color: #2c5a95; }
+.cal-chip.shift-off { background: #141c27; color: #9aabbf; border-color: #2a3646; }
+.cal-chip.shift-other { background: #133a3a; color: #8fe7dc; border-color: #2a6966; }
+.cal-chip.today { background: #0f4250; color: #9ee9f4; border-color: #3fa9b8; }
+/* Tagesagenda */
+.cal-agenda { margin-top: 10px; padding-top: 12px; border-top: 1px solid #2a4260; display: grid; gap: 8px; }
+.cal-agenda-head { display: grid; gap: 6px; }
+.cal-agenda-head h3 { margin: 0; font-size: 1.05rem; color: #eef5ff; }
+.cal-agenda-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cal-agenda-list { display: grid; gap: 6px; }
+.cal-agenda-row { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 8px; padding: 2px 0; }
+.cal-agenda-row input[type="checkbox"] { width: 22px; height: 22px; margin: 0 auto; }
+.cal-agenda-item { display: grid; grid-template-columns: 58px 8px minmax(0, 1fr) auto auto; align-items: center; gap: 7px; min-height: 46px; padding: 8px 10px; text-align: left; border-radius: 12px; background: #15273c; border: 1px solid #2a4260; white-space: normal; }
+.cal-agenda-row.tech .cal-agenda-item { grid-template-columns: 70px minmax(0, 1fr) auto; }
+.cal-agenda-row.done .cal-title { text-decoration: line-through; color: #8aa0b8; }
+.cal-time { font-size: 12px; color: #9fb6cf; font-variant-numeric: tabular-nums; font-weight: 600; }
+.cal-title { font-size: 14px; color: #eef5ff; overflow-wrap: anywhere; }
+.cal-agenda-item .dot { width: 8px; height: 8px; border-radius: 50%; }
+.cal-pill { font-size: 11px; padding: 1px 7px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+.cal-pill.urgent { background: #4b1f2b; color: #ff9fac; }
+.cal-pill.due { background: #4b3a1a; color: #ffd27a; }
+.cal-tech-icon { text-align: center; color: #9fb6cf; font-size: 15px; }
+.cal-empty { margin: 4px 2px; }
+.cal-agenda-actions { display: grid; grid-template-columns: 1.2fr 1.2fr .8fr; gap: 8px; }
+.cal-agenda-actions button { min-height: 44px; }
+@media (max-width: 350px) {
+  #calScreen #calendar { grid-template-columns: 16px repeat(7, minmax(0, 1fr)); gap: 3px; }
+  #calScreen #calendar .day { min-height: 46px; }
+  #calScreen #calendar .day .num { font-size: 13.5px; }
+  .cal-agenda-item { grid-template-columns: 50px 8px minmax(0, 1fr) auto; }
+  .cal-agenda-item .cal-pill:last-child:not(:nth-child(4)) { display: none; }
+}
+@media (min-width: 700px) {
+  #calScreen #calendar .day { min-height: 64px; }
+}
