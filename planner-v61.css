@@ -3500,3 +3500,6 @@ header .brand h1, header .brand p { white-space: nowrap; overflow: hidden; text-
 }
 .voice-preview:empty { display: none; }
 #voiceDialog .voice-actions { position: sticky; bottom: -14px; z-index: 3; background: #10223a; padding: 8px 0 10px; margin: 8px 0 0; border-top: 1px solid #2f4a68; }
+.voice-mic.starting { background: #6e5626; border-color: #ffd27a; }
+.voice-diag table { margin: 6px 0; }
+.voice-diag th { width: 46%; }

@@ -1,13 +1,13 @@
 PRÜFPROTOKOLL V6.1 – Production Management System · Werkzeuge, Druckcenter, Kalender, Sprachsteuerung
-19.12.2026 (Service-Worker-Cache 6.1.2, 17 Laufzeitdateien)
+19.12.2026 (Sprachaufnahme überarbeitet, Service-Worker-Cache 6.1.3, 17 Laufzeitdateien)
 
 Ausgangsbasis: V6.0-Vollpaket. Keine betrieblichen Daten in Testdaten oder ZIP.
 Prüfverfahren: Chromium mit tatsächlicher Oberfläche und simuliertem IndexedDB-Backend; V6.0-Datenbankstand aus dem Original-ZIP für die Übernahmeprüfung.
-Spracherkennung im Test simuliert (Browser-Schnittstelle ersetzt); geprüft werden Interpretation, Korrektur, Lernen, Ausführen, Rückgängig und der Betrieb ohne Spracherkennung.
+Spracherkennung im Test simuliert, einschließlich typischer iPhone/Safari-Fehlerbilder: zu frühes Ende, mehrfach gesendete Ergebnisse, fehlendes Ende-Signal, Mikrofon startet nicht, Startfehler, verweigerte Berechtigung, Doppeltipp, Schließen während der Aufnahme, laufende Sprachausgabe. Sprachtests dreimal wiederholt ohne Abweichung.
 Rechenwerte geprüft gegen unabhängige Python-Formeln (statistics.NormalDist, statistics.stdev).
-295/295 automatisierte Prüfungen bestanden (149 Regression, 146 V6.1). JavaScript-Syntax aller Laufzeitdateien geprüft (node --check).
-Zusatz: Chromium mit echter IndexedDB und Service Worker: Speichern/Neustart inkl. Korrekturliste, Cache 6.1.2, Offline-Start mit Sprachdialog – bestanden.
-Offen: native Safari-/iOS-Prüfung (IndexedDB, AirPrint, PDF über Teilen, @page-Format, Spracherkennung in Safari/Home-App, Wischgeste), HEIC/Kamera, GitHub-Pages-Update. Keine vollständige Produktionsfreigabe.
+311/311 automatisierte Prüfungen bestanden (149 Regression, 162 V6.1). JavaScript-Syntax aller Laufzeitdateien geprüft (node --check).
+Zusatz (vorheriger Stand): Chromium mit echter IndexedDB und Service Worker: Speichern/Neustart inkl. Korrekturliste, Offline-Start mit Sprachdialog – bestanden.
+Offen: native Safari-/iOS-Prüfung (Spracherkennung in Safari und Home-App, IndexedDB, AirPrint, PDF über Teilen, @page-Format, Wischgeste), HEIC/Kamera, GitHub-Pages-Update. Keine vollständige Produktionsfreigabe.
 
 ======================================================================
 test_v61 | 22 bestanden
@@ -275,7 +275,7 @@ PASS no JavaScript runtime errors
 86 V6.1 Prüfungen bestanden (Werkzeuge, Checklisten, Druck; simulierte IndexedDB).
 
 ======================================================================
-test_voice_v61 | 60 bestanden
+test_voice_v61 | 76 bestanden
 PASS V6.0 data opens, voice settings default empty
 PASS versteht: Aufgabe Audit vorbereiten morgen um 9 Uhr wichtig
 PASS versteht: Termin Zahnarzt am 12. Januar um halb drei
@@ -304,6 +304,7 @@ PASS month name without year lies in the future for tasks, in the past for fault
 PASS corrections replace whole words only, case-insensitive
 PASS diff learns replaced words
 PASS header microphone opens dialog and starts listening
+PASS after a pause listening ends by itself with the recognised text
 PASS recognised text shown and interpreted
 PASS edited text proposes rules to remember
 PASS learned corrections persisted in database
@@ -318,6 +319,21 @@ PASS task saved with date, time, type, priority and persisted
 PASS completion shows candidate selection
 PASS task marked done by voice
 PASS „Im Editor öffnen“ hands values to the regular editor
+PASS dialog opened with text does not start listening
+PASS early ends before/while speaking are bridged by automatic restart
+PASS repeated/cumulative results are not duplicated
+PASS missing end event: watchdog frees the microphone
+PASS microphone works again right after a hung session
+PASS double tap starts only one recording
+PASS tap while listening stops and keeps text
+PASS speech is appended to text already typed
+PASS microphone permission denied: clear hint, no endless retries
+PASS start exception (microphone busy) handled, button usable
+PASS microphone that never starts times out with a hint
+PASS after a failure the dialog does not auto-start again
+PASS closing the dialog while listening releases the microphone
+PASS running speech output is stopped before listening
+PASS diagnosis shows recognition status and last error
 PASS navigation command opens calendar and closes dialog
 PASS print command opens print preview
 PASS search command fills global search
@@ -336,4 +352,4 @@ PASS without speech API: dictation hint, typing works
 PASS microphone button focuses text field for keyboard dictation
 PASS typed/dictated command saved without speech API
 PASS no JavaScript runtime errors without speech API
-60 Sprachsteuerungs-Prüfungen bestanden (simulierte Spracherkennung und IndexedDB).
+76 Sprachsteuerungs-Prüfungen bestanden (simulierte Spracherkennung und IndexedDB).

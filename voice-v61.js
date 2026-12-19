@@ -606,8 +606,197 @@ const VoiceControl = (() => {
     } catch (e) {}
   }
 
+
+  /* ---------- robuste Aufnahme ----------
+     Safari/iOS beendet die Erkennung oft nach kurzer Pause, meldet das Ende manchmal
+     gar nicht oder schickt Ergebnisse doppelt. Deshalb: eine Aufnahme-Sitzung mit
+     Zustandsautomat, kurzen Erkennungs-Abschnitten mit automatischem Neustart,
+     Stilleerkennung, Watchdogs und eigenem Text je Abschnitt (keine Dopplungen). */
+  const timing = { silence: 1800, noSpeech: 9000, max: 45000, startTimeout: 5000, stopTimeout: 1500, restartDelay: 180, tapGuard: 450 };
+  const diag = { lastError: "", lastEnd: "", sessions: 0, restarts: 0, fatal: "" };
+  let session = null;
+  const nowMs = () => Date.now();
+  function listening() {
+    return !!session;
+  }
+  function stopSpeaking() {
+    try {
+      if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+    } catch (e) {}
+  }
+  function listen(h) {
+    if (!SR) return h.done("", "unsupported");
+    if (session) return;
+    stopSpeaking();
+    const s = { h, segs: [], idx: -1, inst: null, started: nowMs(), lastChange: 0, launchedAt: 0, gotStart: false, heard: false, stopping: false, stopAt: 0, restarts: 0, fatal: "", timer: 0, ended: false };
+    session = s;
+    diag.sessions++;
+    h.state("starting");
+    s.timer = setInterval(() => tick(s), 200);
+    launch(s);
+  }
+  function fullText(s) {
+    return s.segs.map((x) => x.trim()).filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  }
+  function launch(s) {
+    if (session !== s || s.stopping) return;
+    let r;
+    try {
+      r = new SR();
+    } catch (e) {
+      s.fatal = "unavailable";
+      return finish(s, "unavailable");
+    }
+    const idx = ++s.idx;
+    s.segs[idx] = "";
+    r.lang = "de-DE";
+    r.interimResults = true;
+    r.continuous = false;
+    r.maxAlternatives = 1;
+    s.instStarted = false;
+    r.onstart = r.onaudiostart = () => {
+      if (session !== s || s.inst !== r) return;
+      s.instStarted = true;
+      if (!s.gotStart) {
+        s.gotStart = true;
+        s.h.state("listening");
+      }
+    };
+    r.onresult = (e) => {
+      if (session !== s) return;
+      // Immer den gesamten Abschnitt neu zusammensetzen – Safari sendet Ergebnisse teils mehrfach.
+      let t = "";
+      for (let i = 0; i < e.results.length; i++) t += " " + (e.results[i][0]?.transcript || "");
+      t = t.replace(/\s+/g, " ").trim();
+      if (s.inst === r) s.instStarted = true;
+      if (t === s.segs[idx]) return;
+      s.segs[idx] = t;
+      if (t) {
+        s.heard = true;
+        s.lastChange = nowMs();
+      }
+      if (!s.gotStart) {
+        s.gotStart = true;
+        s.h.state("listening");
+      }
+      s.h.text(fullText(s));
+    };
+    r.onerror = (e) => {
+      diag.lastError = e.error || "unbekannt";
+      if (["not-allowed", "service-not-allowed", "audio-capture", "network", "language-not-supported"].includes(e.error)) s.fatal = e.error;
+    };
+    r.onend = () => {
+      diag.lastEnd = new Date().toLocaleTimeString("de-DE");
+      if (s.inst !== r) return;
+      s.inst = null;
+      if (session !== s) return;
+      if (s.stopping || s.fatal) return finish(s, s.fatal || "stopped");
+      const t = nowMs();
+      if (s.heard && t - s.lastChange >= timing.silence) return finish(s, "silence");
+      if (t - s.started >= timing.max) return finish(s, "max");
+      if (!s.heard && t - s.started >= timing.noSpeech) return finish(s, "no-speech");
+      if (s.restarts >= 40) return finish(s, "max");
+      // Safari hat zu früh beendet: nahtlos weiterhören.
+      s.restarts++;
+      diag.restarts++;
+      setTimeout(() => launch(s), timing.restartDelay);
+    };
+    s.inst = r;
+    s.launchedAt = nowMs();
+    try {
+      r.start();
+    } catch (e) {
+      s.inst = null;
+      diag.lastError = "start: " + (e.name || e.message);
+      if (s.restarts > 0) return finish(s, s.heard ? "silence" : "no-speech");
+      s.fatal = "start";
+      finish(s, "start");
+    }
+  }
+  function tick(s) {
+    if (session !== s) return clearInterval(s.timer);
+    const t = nowMs();
+    // Watchdog: Mikrofon startet nicht (z. B. Berechtigungsdialog ignoriert, Audio belegt)
+    if (s.inst && !s.instStarted && t - s.launchedAt > timing.startTimeout) {
+      kill(s);
+      if (s.idx === 0) {
+        s.fatal = s.fatal || "start-timeout";
+        return finish(s, s.fatal);
+      }
+      return finish(s, s.heard ? "silence" : "no-speech");
+    }
+    // Stille nach dem Sprechen: Abschnitt beenden
+    if (s.heard && s.inst && !s.stopping && t - s.lastChange >= timing.silence) {
+      s.stopping = true;
+      s.stopAt = t;
+      try {
+        s.inst.stop();
+      } catch (e) {}
+    }
+    if (!s.heard && !s.stopping && t - s.started >= timing.noSpeech) {
+      s.stopping = true;
+      s.stopAt = t;
+      try {
+        s.inst?.stop();
+      } catch (e) {}
+      if (!s.inst) return finish(s, "no-speech");
+    }
+    if (!s.stopping && t - s.started >= timing.max) {
+      s.stopping = true;
+      s.stopAt = t;
+      try {
+        s.inst?.stop();
+      } catch (e) {}
+    }
+    // Watchdog: Ende wird nicht gemeldet
+    if (s.stopping && t - s.stopAt > timing.stopTimeout) {
+      kill(s);
+      finish(s, s.heard ? "silence" : "no-speech");
+    }
+  }
+  function kill(s) {
+    const r = s.inst;
+    s.inst = null;
+    if (!r) return;
+    r.onend = r.onresult = r.onerror = r.onstart = r.onaudiostart = null;
+    try {
+      r.abort();
+    } catch (e) {
+      try {
+        r.stop();
+      } catch (e2) {}
+    }
+  }
+  function finish(s, reason) {
+    if (s.ended) return;
+    s.ended = true;
+    clearInterval(s.timer);
+    kill(s);
+    if (session === s) session = null;
+    if (["not-allowed", "service-not-allowed", "audio-capture", "unavailable", "start", "start-timeout", "language-not-supported"].includes(reason)) diag.fatal = reason;
+    else if (s.heard) diag.fatal = "";
+    s.h.done(fullText(s), reason);
+  }
+  function stopListening() {
+    const s = session;
+    if (!s) return;
+    if (!s.inst) return finish(s, "stopped");
+    s.stopping = true;
+    s.stopAt = nowMs();
+    try {
+      s.inst.stop();
+    } catch (e) {
+      finish(s, "stopped");
+    }
+  }
+  function cancelListening() {
+    const s = session;
+    if (!s) return;
+    s.h = { state() {}, text() {}, done() {} };
+    finish(s, "cancelled");
+  }
+
   /* ---------- dialog ---------- */
-  let rec = null;
   function open(prefill = "") {
     $("voiceDialog")?.remove();
     const d = node("dialog");
@@ -617,11 +806,16 @@ const VoiceControl = (() => {
     bar.append(node("h2", "Sprachsteuerung"), button("✕", () => d.close()));
     bar.lastChild.setAttribute("aria-label", "Sprachsteuerung schließen");
     const micWrap = node("div", undefined, "voice-mic-wrap");
-    const mic = button("", () => (rec ? stop() : start()), "voice-mic");
+    let lastTap = 0;
+    const mic = button("", () => {
+      if (Date.now() - lastTap < timing.tapGuard) return; // Doppeltipp ignorieren
+      lastTap = Date.now();
+      listening() ? stopListening() : start();
+    }, "voice-mic");
     mic.id = "voiceMic";
     mic.setAttribute("aria-label", "Sprechen starten");
     mic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-    const status = node("p", SR ? "Mikrofon antippen und sprechen." : "Spracherkennung im Browser nicht verfügbar – ins Textfeld tippen und das Mikrofon der iPhone-Tastatur (Diktat) verwenden.", "voice-status");
+    const status = node("p", SR ? (diag.fatal ? "Spracherkennung war zuletzt nicht möglich. Mikrofon antippen zum erneuten Versuch oder Tastatur-Diktat nutzen." : "Mikrofon antippen und sprechen.") : "Spracherkennung im Browser nicht verfügbar – ins Textfeld tippen und das Mikrofon der iPhone-Tastatur (Diktat) verwenden.", "voice-status");
     status.id = "voiceStatus";
     status.setAttribute("aria-live", "polite");
     micWrap.append(mic, status);
@@ -904,7 +1098,11 @@ const VoiceControl = (() => {
             }
           }));
         if (res.open) row.append(button("Öffnen", () => { d.close(); res.open(); }));
-        row.append(button("Nächster Befehl", () => { result.replaceChildren(); start(); }, "primary"));
+        row.append(button("Nächster Befehl", () => {
+          result.replaceChildren();
+          stopSpeaking();
+          setTimeout(start, 250); // Audio der Sprachausgabe freigeben
+        }, "primary"));
         result.append(row);
         text.value = "";
         heard = "";
@@ -915,68 +1113,83 @@ const VoiceControl = (() => {
         run.disabled = !draft;
       }
     }
+    const MSG = {
+      "not-allowed": "Mikrofon nicht erlaubt. iPhone: Einstellungen → Apps → Safari → Mikrofon „Fragen“ oder „Erlauben“. Bis dahin Tastatur-Diktat im Textfeld nutzen.",
+      "service-not-allowed": "Spracherkennung in dieser Ansicht gesperrt (häufig in der Home-Bildschirm-App). Tastatur-Diktat im Textfeld nutzen oder die App in Safari öffnen.",
+      "audio-capture": "Mikrofon ist belegt (Telefonat, andere App, Diktat der Tastatur?). Kurz warten und erneut antippen.",
+      network: "Spracherkennung braucht eine Netzverbindung. Offline das Tastatur-Diktat nutzen.",
+      "language-not-supported": "Deutsch wird von der Spracherkennung nicht angeboten. Tastatur-Diktat nutzen.",
+      unavailable: "Spracherkennung nicht verfügbar. Tastatur-Diktat im Textfeld nutzen.",
+      start: "Mikrofon ließ sich nicht starten. Erneut antippen; sonst Tastatur-Diktat nutzen.",
+      "start-timeout": "Mikrofon hat nicht reagiert. Erneut antippen; bei Wiederholung die App schließen und neu öffnen oder Tastatur-Diktat nutzen.",
+      "no-speech": "Nichts gehört. Mikrofon antippen und direkt sprechen.",
+    };
+    let before = "";
+    function setMic(state) {
+      mic.dataset.state = state;
+      mic.classList.toggle("listening", state === "listening");
+      mic.classList.toggle("starting", state === "starting");
+      mic.setAttribute("aria-label", state === "idle" ? "Sprechen starten" : "Zuhören beenden");
+      mic.setAttribute("aria-pressed", String(state !== "idle"));
+    }
     function start() {
       if (!SR) {
         text.focus();
         status.textContent = "Ins Textfeld tippen und auf der iPhone-Tastatur das Mikrofon (Diktat) nutzen.";
         return;
       }
-      try {
-        rec = new SR();
-        rec.lang = "de-DE";
-        rec.interimResults = true;
-        rec.continuous = false;
-        rec.maxAlternatives = 1;
-        let finalText = "";
-        rec.onresult = (e) => {
-          let interim = "";
-          for (let i = e.resultIndex; i < e.results.length; i++) {
-            const r = e.results[i];
-            if (r.isFinal) finalText += r[0].transcript;
-            else interim += r[0].transcript;
-          }
-          text.value = (finalText + " " + interim).trim();
-          status.textContent = interim ? "Höre zu …" : "Verstanden.";
-          heard = text.value;
+      if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); // Tastatur schließen
+      before = text.value.trim();
+      err.textContent = "";
+      listen({
+        state(st) {
+          setMic(st);
+          status.textContent = st === "starting" ? "Mikrofon startet … (bei Nachfrage erlauben)" : "Höre zu … Sprechen, danach kurz Pause – oder antippen zum Beenden.";
+        },
+        text(t) {
+          text.value = (before ? before + " " : "") + t;
           update();
-        };
-        rec.onerror = (e) => {
-          status.textContent = {
-            "not-allowed": "Mikrofon nicht erlaubt. In den iPhone-Einstellungen Safari/Mikrofon erlauben oder Tastatur-Diktat nutzen.",
-            "service-not-allowed": "Spracherkennung in dieser Ansicht gesperrt. Tastatur-Diktat im Textfeld nutzen.",
-            "no-speech": "Nichts verstanden. Erneut antippen.",
-            network: "Spracherkennung braucht eine Netzverbindung. Offline das Tastatur-Diktat nutzen.",
-            aborted: "Abgebrochen.",
-          }[e.error] || "Spracherkennung nicht möglich (" + e.error + "). Tastatur-Diktat nutzen.";
-        };
-        rec.onend = () => {
-          rec = null;
-          mic.classList.remove("listening");
-          mic.setAttribute("aria-label", "Sprechen starten");
-          if (/Höre zu/.test(status.textContent)) status.textContent = "Verstanden.";
-          if (text.value.trim()) text.focus({ preventScroll: true });
-        };
-        rec.start();
-        mic.classList.add("listening");
-        mic.setAttribute("aria-label", "Zuhören beenden");
-        status.textContent = "Höre zu …";
-      } catch (e) {
-        rec = null;
-        status.textContent = "Spracherkennung nicht verfügbar. Tastatur-Diktat im Textfeld nutzen.";
-      }
+        },
+        done(t, reason) {
+          setMic("idle");
+          if (t) {
+            text.value = (before ? before + " " : "") + t;
+            heard = text.value;
+            status.textContent = "Verstanden. Text und Felder prüfen, dann ausführen.";
+          } else status.textContent = MSG[reason] || (reason === "cancelled" ? "" : "Nichts verstanden. Mikrofon antippen und erneut sprechen.");
+          update();
+          drawDiag();
+        },
+      });
     }
-    function stop() {
-      try {
-        rec?.stop();
-      } catch (e) {}
+    const diagBox = node("details", undefined, "settings-help voice-diag");
+    function drawDiag() {
+      diagBox.replaceChildren(node("summary", "Diagnose"));
+      const rows = [
+        ["Spracherkennung", SR ? "verfügbar" : "nicht verfügbar"],
+        ["Ansicht", navigator.standalone || matchMedia("(display-mode: standalone)").matches ? "Home-Bildschirm-App" : "Browser"],
+        ["Netz", navigator.onLine ? "online" : "offline"],
+        ["Letzter Fehler", diag.lastError || "–"],
+        ["Aufnahmen / Neustarts", `${diag.sessions} / ${diag.restarts}`],
+      ];
+      const t = node("table", undefined, "tool-table");
+      for (const [k, v] of rows) {
+        const tr = node("tr");
+        tr.append(node("th", k), node("td", v));
+        t.append(tr);
+      }
+      diagBox.append(t, node("p", "Tipp: Erst antippen, wenn „Höre zu“ erscheint, sprechen. Eine kurze Pause beendet die Aufnahme. Vorlesen, Telefonate und das Tastatur-Diktat belegen das Mikrofon.", "muted"));
     }
     text.addEventListener("input", PlannerPerf.debounce(update, 150));
-    d.addEventListener("close", () => { stop(); speechSynthesis?.cancel?.(); d.remove(); }, { once: true });
+    d.addEventListener("close", () => { cancelListening(); stopSpeaking(); d.remove(); }, { once: true });
     drawCorrections();
     update();
     d.showModal();
-    if (!prefill && SR) start();
+    d.append(diagBox);
+    drawDiag();
+    setMic("idle");
+    if (!prefill && SR && !diag.fatal) start();
     return d;
   }
-  return { open, parse, normalize, applyCorrections, diffRules, execute, supported: !!SR, KINDS, wordNum };
+  return { open, parse, normalize, applyCorrections, diffRules, execute, supported: !!SR, KINDS, wordNum, timing, diag, listening };
 })();
