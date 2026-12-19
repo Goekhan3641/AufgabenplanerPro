@@ -3442,3 +3442,61 @@ dialog::backdrop {
 @media (min-width: 700px) {
   #calScreen #calendar .day { min-height: 64px; }
 }
+
+/* ===== V6.1 Sprachsteuerung ===== */
+header .header-actions { display: flex; gap: 8px; align-items: center; flex: 0 0 auto; }
+header #voiceBtn { min-width: 44px; min-height: 44px; width: 44px; padding: 0; display: grid; place-items: center; border-radius: 13px; background: #13314f; border: 1px solid #4f8fc0; color: #dff1ff; }
+header #voiceBtn .ui-icon { width: 21px; height: 21px; }
+#voiceDialog { width: min(640px, calc(100% - 16px)); max-height: 94dvh; padding: 14px; }
+#voiceDialog .bar { align-items: center; }
+#voiceDialog h2 { margin: 0; font-size: 1.1rem; }
+.voice-mic-wrap { display: grid; justify-items: center; gap: 8px; margin: 8px 0 10px; }
+.voice-mic { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; padding: 0; background: #135a85; border: 2px solid #7cc8f0; color: #fff; }
+.voice-mic svg { width: 34px; height: 34px; }
+.voice-mic.listening { background: #a32d43; border-color: #ff9fac; animation: voicePulse 1.2s ease-in-out infinite; }
+@keyframes voicePulse { 0%, 100% { box-shadow: 0 0 0 0 #ff9fac66; } 50% { box-shadow: 0 0 0 12px #ff9fac00; } }
+@media (prefers-reduced-motion: reduce) { .voice-mic.listening { animation: none; } }
+.voice-status { margin: 0; font-size: .88rem; color: #b9cee8; text-align: center; max-width: 460px; }
+#voiceDialog textarea { font-size: 16px; }
+.voice-applied { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; font-size: .82rem; }
+.voice-preview { margin: 8px 0; padding: 10px; border: 1px solid #2f4a68; border-radius: 12px; background: #13243a; }
+.voice-preview h3, .voice-learn h3 { margin: 0 0 8px; font-size: .92rem; color: #9fd1f5; }
+.voice-preview .formgrid { margin: 0; }
+.voice-learn:not(:empty) { margin: 8px 0; padding: 10px; border: 1px solid #6e5626; border-radius: 12px; background: #2b2414; }
+.voice-learn-list { display: grid; gap: 6px; margin-bottom: 8px; }
+.voice-learn-item { display: flex; gap: 8px; align-items: center; font-size: .9rem; }
+.voice-learn-item input { width: 20px; height: 20px; }
+.voice-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.voice-actions button, .voice-result-actions button { min-height: 46px; }
+.voice-result:not(:empty) { margin: 8px 0; padding: 10px; border-radius: 12px; background: #12362c; border: 1px solid #3f9c7a; }
+.voice-ok { margin: 0 0 8px; color: #b8f5dc; font-weight: 600; overflow-wrap: anywhere; }
+.voice-result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.voice-result-actions button { flex: 1 1 110px; }
+.voice-help ul { margin: 6px 0 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
+.voice-example { width: 100%; text-align: left; min-height: 40px; font-size: .86rem; white-space: normal; }
+.voice-corr-list { display: grid; gap: 6px; margin: 6px 0; }
+.voice-corr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 40px; gap: 6px; align-items: center; font-size: .9rem; }
+.voice-corr-row .from { color: #ffb7c1; overflow-wrap: anywhere; }
+.voice-corr-row .to { color: #b8f5dc; overflow-wrap: anywhere; }
+.voice-corr-row button { min-height: 38px; padding: 0; }
+.voice-corr-add { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.voice-corr-add button { grid-column: 1 / -1; min-height: 42px; }
+.voice-speak { display: flex; gap: 8px; align-items: center; margin: 10px 2px 4px; font-size: .9rem; }
+.voice-speak input { width: 20px; height: 20px; }
+.voice-privacy { font-size: .76rem; margin: 6px 2px 0; }
+@media (max-width: 350px) { .voice-actions { grid-template-columns: 1fr; } header #voiceBtn { width: 40px; min-width: 40px; } }
+header { flex-wrap: nowrap; }
+header .brand { min-width: 0; flex: 1 1 auto; }
+header .brand > div:last-child { min-width: 0; }
+header .brand h1, header .brand p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 430px) {
+  header .brand-icon { display: none; }
+  header .brand h1 { font-size: 20px; }
+}
+@media (max-width: 360px) {
+  header #newTask span { display: none; }
+  header #newTask { width: 44px; padding: 0; display: grid; place-items: center; }
+  header .brand h1 { font-size: 18px; }
+}
+.voice-preview:empty { display: none; }
+#voiceDialog .voice-actions { position: sticky; bottom: -14px; z-index: 3; background: #10223a; padding: 8px 0 10px; margin: 8px 0 0; border-top: 1px solid #2f4a68; }

@@ -1,12 +1,13 @@
-PRÜFPROTOKOLL V6.1 – Production Management System · Werkzeuge, Druckcenter, Kalender
-19.12.2026 (Kalender-Update, Service-Worker-Cache 6.1.1)
+PRÜFPROTOKOLL V6.1 – Production Management System · Werkzeuge, Druckcenter, Kalender, Sprachsteuerung
+19.12.2026 (Service-Worker-Cache 6.1.2, 17 Laufzeitdateien)
 
 Ausgangsbasis: V6.0-Vollpaket. Keine betrieblichen Daten in Testdaten oder ZIP.
-Prüfverfahren: Chromium mit tatsächlicher Oberfläche und simuliertem IndexedDB-Backend; V6.0-Datenbankstand aus dem Original-ZIP für die Übernahmeprüfung (test_performance_v61 mit V6.0-ZIP als Argument).
+Prüfverfahren: Chromium mit tatsächlicher Oberfläche und simuliertem IndexedDB-Backend; V6.0-Datenbankstand aus dem Original-ZIP für die Übernahmeprüfung.
+Spracherkennung im Test simuliert (Browser-Schnittstelle ersetzt); geprüft werden Interpretation, Korrektur, Lernen, Ausführen, Rückgängig und der Betrieb ohne Spracherkennung.
 Rechenwerte geprüft gegen unabhängige Python-Formeln (statistics.NormalDist, statistics.stdev).
-235/235 automatisierte Prüfungen bestanden (149 Regression, 86 V6.1). JavaScript-Syntax aller Laufzeitdateien geprüft (node --check).
-Zusatz: Chromium mit echter IndexedDB und Service Worker: Speichern/Neustart, Cache mit allen 16 Dateien, Offline-Start – bestanden (V6.1-Erstausgabe).
-Offen: native Safari-/iOS-Prüfung (IndexedDB, AirPrint, PDF über Teilen, @page-Format, Wischgeste), HEIC/Kamera, GitHub-Pages-Update. Keine vollständige Produktionsfreigabe.
+295/295 automatisierte Prüfungen bestanden (149 Regression, 146 V6.1). JavaScript-Syntax aller Laufzeitdateien geprüft (node --check).
+Zusatz: Chromium mit echter IndexedDB und Service Worker: Speichern/Neustart inkl. Korrekturliste, Cache 6.1.2, Offline-Start mit Sprachdialog – bestanden.
+Offen: native Safari-/iOS-Prüfung (IndexedDB, AirPrint, PDF über Teilen, @page-Format, Spracherkennung in Safari/Home-App, Wischgeste), HEIC/Kamera, GitHub-Pages-Update. Keine vollständige Produktionsfreigabe.
 
 ======================================================================
 test_v61 | 22 bestanden
@@ -187,7 +188,7 @@ PASS no errors
 test_tools_print_v61 | 86 bestanden
 PASS V6.0 data opens in V6.1 without migration loss
 PASS work tabs include Werkzeuge
-PASS tools home lists 9 tools and 2 links
+PASS tools home lists 9 tools and 3 links (Druckcenter, Nutzenrechner, Sprachsteuerung)
 PASS cockpit offers handover print and tools
 PASS OEE tool matches independent formula
 PASS OEE tool rejects performance above 100 %
@@ -272,3 +273,67 @@ PASS V6.1 snapshot version and future versions rejected
 PASS header shows version 6.1
 PASS no JavaScript runtime errors
 86 V6.1 Prüfungen bestanden (Werkzeuge, Checklisten, Druck; simulierte IndexedDB).
+
+======================================================================
+test_voice_v61 | 60 bestanden
+PASS V6.0 data opens, voice settings default empty
+PASS versteht: Aufgabe Audit vorbereiten morgen um 9 Uhr wichtig
+PASS versteht: Termin Zahnarzt am 12. Januar um halb drei
+PASS versteht: Erinnere mich Freitag um 14 Uhr an die Schichtplanung
+PASS versteht: Störung an EMO Station 20 Greifer verliert Teil 15 Minuten
+PASS versteht: Störung an M B G L Station zwanzig Lichtschranke verschmutzt zwanzig Minuten
+PASS versteht: Druckluft an emo fällt ab eine halbe Stunde Stillstand
+PASS versteht: Schichtbuch Materialwechsel Charge 4711 erledigt
+PASS versteht: Maßnahme Sensor tauschen an FAL bis Freitag verantwortlich Weber
+PASS versteht: Übergabe Charge an Linie MBGL nachfüllen
+PASS versteht: KVP Rüstzeit an FAL reduzieren
+PASS versteht: Notiz Kamera an Station 30 prüfen
+PASS versteht: Neue Aufgabe Angebot prüfen im Thema Finanzen nächsten Montag
+PASS versteht: Termin Besprechung am 3.2. um 10:30
+PASS versteht: Aufgabe Ölwechsel in 2 Wochen
+PASS versteht: Aufgabe Bericht schreiben um viertel vor acht morgens
+PASS versteht: Öffne Kalender
+PASS versteht: Zeig mir die Werkzeuge
+PASS versteht: Drucke Schichtübergabe
+PASS versteht: Suche Lichtschranke
+PASS completion finds matching open task
+PASS completion tolerates small deviations (justiert/justieren)
+PASS German number words incl. compounds
+PASS articles are not turned into numbers
+PASS month name without year lies in the future for tasks, in the past for faults
+PASS corrections replace whole words only, case-insensitive
+PASS diff learns replaced words
+PASS header microphone opens dialog and starts listening
+PASS recognised text shown and interpreted
+PASS edited text proposes rules to remember
+PASS learned corrections persisted in database
+PASS corrections part of backup roundtrip
+PASS corrected field values are saved (title, line, minutes)
+PASS result offers undo, open, next command
+PASS undo removes the created record
+PASS learned corrections applied to next recognition
+PASS changing the action re-interprets as Maßnahme
+PASS Maßnahme saved with corrected owner
+PASS task saved with date, time, type, priority and persisted
+PASS completion shows candidate selection
+PASS task marked done by voice
+PASS „Im Editor öffnen“ hands values to the regular editor
+PASS navigation command opens calendar and closes dialog
+PASS print command opens print preview
+PASS search command fills global search
+PASS corrections can be added and removed manually
+PASS case-only corrections are kept (Emo → EMO)
+PASS invalid or duplicate rules are dropped on load
+PASS read-aloud option stored
+PASS voice dialog 320x568 fits without horizontal overflow
+PASS voice dialog 390x844 fits without horizontal overflow
+PASS voice dialog 844x390 fits without horizontal overflow
+PASS header stays one line with microphone at 320px
+PASS header stays one line with microphone at 390px
+PASS header stays one line with microphone at 430px
+PASS no JavaScript runtime errors
+PASS without speech API: dictation hint, typing works
+PASS microphone button focuses text field for keyboard dictation
+PASS typed/dictated command saved without speech API
+PASS no JavaScript runtime errors without speech API
+60 Sprachsteuerungs-Prüfungen bestanden (simulierte Spracherkennung und IndexedDB).

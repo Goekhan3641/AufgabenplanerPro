@@ -34,7 +34,7 @@ const PlannerDB = (() => {
       let snapshot=null;
       if(m){
         if(!Number.isSafeInteger(m.rev)||m.rev<1||!m.counts) throw Error('Datenbank-Metadaten ungültig.');
-        snapshot={version:6.1,shifts:m.shifts};
+        snapshot={version:6.1,shifts:m.shifts,voice:m.voice||{corrections:[],speak:false}};
         const buckets=new Map(GROUPS.map(g=>[g,[]]));
         for(const row of rows){
           if(!buckets.has(row.group))throw Error('Unbekannte Datensatzgruppe.');
@@ -93,7 +93,7 @@ const PlannerDB = (() => {
         for(const b of removeBackups)rec.delete(b.id);
         for(const b of addBackups)rec.put(b);
         for(const [k,v] of Object.entries(originals))if(v!=null)o.put(v,k);
-        m.put({rev:expected+1,shifts:next.shifts,counts:Object.fromEntries(GROUPS.map(g=>[g,next[g].length])),updated:Date.now()},'current');
+        m.put({rev:expected+1,shifts:next.shifts,voice:next.voice||{corrections:[],speak:false},counts:Object.fromEntries(GROUPS.map(g=>[g,next[g].length])),updated:Date.now()},'current');
       } catch(e){failure=e;tx.abort();}
     };
     try{await end;}catch(e){throw failure||e;}

@@ -800,12 +800,13 @@ const Tools = (() => {
     groups.get("Arbeitsmittel").push(
       ["print", [, "Druckcenter", "Berichte, Listen, Formulare, PDF", "⎙", "violet", () => PrintCenter.show("work")]],
       ["savings", [, "Nutzenrechner", "Zeit- und Kostenpotenzial", "€", "pink", () => openWorkTab("savings")]],
+      ["voice", [, "Sprachsteuerung", "Befehle sprechen, korrigieren", "🎙", "cyan", () => VoiceControl.open()]],
     );
     for (const [g, items] of groups) {
       panel.append(el("h3", g, "tool-group"));
       const tiles = el("div", undefined, "menu-tiles");
       for (const [k, [, title, sub, icon, color, fn]] of items) {
-        const t = button("", () => (k === "print" || k === "savings" ? fn() : openWorkTab("tool:" + k)), "menu-tile " + color);
+        const t = button("", () => (["print", "savings", "voice"].includes(k) ? fn() : openWorkTab("tool:" + k)), "menu-tile " + color);
         t.dataset.tool = k;
         t.append(el("span", icon, "tile-icon"), el("strong", title), el("small", sub));
         tiles.append(t);

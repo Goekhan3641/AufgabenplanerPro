@@ -68,7 +68,8 @@ const BACKUP_KEY = KEY + "_recovery_v31";
 let persistedBaseline = null, backupWarning = "",
   reminderFilter = "due",
   snoozeTarget = null;
-let shifts = { anchor: "2027-01-01", pattern: [] },
+let voice = { corrections: [], speak: false },
+  shifts = { anchor: "2027-01-01", pattern: [] },
   view = "home",
   weekStart = "2027-01-04";
 let data = [],
@@ -590,6 +591,21 @@ function cleanProjects(raw) {
         }))
     : [];
 }
+// V6.1: Sprachsteuerung – gelernte Korrekturen ("gehört" → "gemeint") und Vorlese-Option.
+function cleanVoice(raw) {
+  const out = { corrections: [], speak: raw?.speak === true };
+  const seen = new Set();
+  for (const x of Array.isArray(raw?.corrections) ? raw.corrections : []) {
+    if (!x || typeof x.from !== "string" || typeof x.to !== "string") continue;
+    const from = x.from.trim().replace(/\s+/g, " ").slice(0, 60), to = x.to.trim().replace(/\s+/g, " ").slice(0, 80);
+    const key = from.toLocaleLowerCase("de");
+    if (!from || !to || from === to || seen.has(key)) continue;
+    seen.add(key);
+    out.corrections.push({ from, to });
+    if (out.corrections.length >= 200) break;
+  }
+  return out;
+}
 function cleanNotes(raw) {
   return Array.isArray(raw)
     ? raw
@@ -612,6 +628,7 @@ function snapshot() {
     version: 6.1,
     tasks: data,
     shifts,
+    voice,
     projects,
     notes,
     workRecords,
@@ -635,6 +652,7 @@ function parseSnapshot(text) {
   return {
     tasks: validate(raw.tasks ?? raw),
     shifts: cleanShifts(raw.shifts),
+    voice: cleanVoice(raw.voice),
     projects: cleanProjects(raw.projects),
     notes: cleanNotes(raw.notes),
     workRecords: cleanWork(raw.workRecords),
@@ -644,6 +662,7 @@ function parseSnapshot(text) {
 function applySnapshot(raw) {
   data = raw.tasks;
   shifts = raw.shifts;
+  voice = raw.voice || cleanVoice();
   projects = raw.projects;
   notes = raw.notes;
   workRecords = raw.workRecords || [];
@@ -750,6 +769,7 @@ function parseSnapshotLenient(text) {
     snap: {
       tasks: validate(tasks.ok),
       shifts: cleanShifts(raw.shifts),
+      voice: cleanVoice(raw.voice),
       projects: pro.ok,
       notes: not.ok,
       workRecords: work.ok,
@@ -1074,6 +1094,7 @@ function compactInit() {
     ["Globale Suche", "Alle Einträge durchsuchen", "⌕", "violet", () => { setView("work"); openWorkTab("globalsearch"); }],
     ["Druckcenter", "Berichte, Listen, PDF", "⎙", "green", () => PrintCenter.show("menu")],
     ["Werkzeuge", "Rechner & Checklisten", "⚒", "pink", () => { workTab = "home"; workHomeMode = "tools"; setView("work"); }],
+    ["Sprachsteuerung", "Sprechen statt tippen", "🎙", "cyan", () => VoiceControl.open()],
     ["Woche", "Wochenübersicht", "▦", "cyan", () => setView("weekly")],
     [
       "Erinnerungen",
@@ -3047,7 +3068,7 @@ function renderHub(panel, head) {
     const infoCard=node("div",undefined,"settings-primary");
     infoCard.append(node("h3","Sicherung & Update"),primary,node("p","Daten und Bilder bleiben lokal. JSON-Sicherung außerhalb der App ablegen.","muted"));
     c.append(infoCard,recovery.details,tools.details,advanced.details);
-    const help61=node("details",undefined,"settings-help");help61.append(node("summary","Neu in V6.1: Werkzeuge & Druckcenter"),node("p","Arbeit → Werkzeuge: OEE-, Takt-, Schichtzeit-, Qualitäts-, Prozessfähigkeits-, MTBF/MTTR-, Einheiten- und Elektro-Rechner sowie Checklisten. Ergebnisse werden nur auf ausdrücklichen Wunsch als Eintrag übernommen. Mehr → Druckcenter: Berichte, Listen und Formulare mit Vorschau; einzelne Einträge über Weitere Aktionen → Drucken. PDF über den Druckdialog (iPhone: Teilen → In Dateien sichern).","muted"));c.append(help61);const help60=node("details",undefined,"settings-help");help60.append(node("summary","Kurzanleitung V6.0"),node("p","Arbeit → Optimierung → Prozessparameter & Grenzwerte: Profil anlegen, Vorgabereferenz dokumentieren, Freigegeben auswählen. Messreihe erfassen übernimmt die gespeicherten Grenzen. Neue Revision statt Überschreiben. Keine Maschinensteuerung. Vollständige PDF-Anleitung befindet sich im Vollpaket.","muted"));c.append(help60);
+    const help61=node("details",undefined,"settings-help");help61.append(node("summary","Neu in V6.1: Werkzeuge & Druckcenter"),node("p","Arbeit → Werkzeuge: OEE-, Takt-, Schichtzeit-, Qualitäts-, Prozessfähigkeits-, MTBF/MTTR-, Einheiten- und Elektro-Rechner sowie Checklisten. Ergebnisse werden nur auf ausdrücklichen Wunsch als Eintrag übernommen. Mehr → Druckcenter: Berichte, Listen und Formulare mit Vorschau; einzelne Einträge über Weitere Aktionen → Drucken. PDF über den Druckdialog (iPhone: Teilen → In Dateien sichern).","muted"));c.append(help61);const helpVoice=node("details",undefined,"settings-help");helpVoice.append(node("summary","Sprachsteuerung"),node("p","Mikrofon oben rechts oder Mehr → Sprachsteuerung. Befehl sprechen (z. B. „Störung an EMO Station 20 Greifer verliert Teil 15 Minuten“), Text und Interpretation prüfen und korrigieren, dann Ausführen. Geänderte Wörter mit „Korrektur merken“ speichern – sie werden künftig automatisch ersetzt. Ohne Browser-Spracherkennung das Diktat der iPhone-Tastatur nutzen.","muted"));c.append(helpVoice);const help60=node("details",undefined,"settings-help");help60.append(node("summary","Kurzanleitung V6.0"),node("p","Arbeit → Optimierung → Prozessparameter & Grenzwerte: Profil anlegen, Vorgabereferenz dokumentieren, Freigegeben auswählen. Messreihe erfassen übernimmt die gespeicherten Grenzen. Neue Revision statt Überschreiben. Keine Maschinensteuerung. Vollständige PDF-Anleitung befindet sich im Vollpaket.","muted"));c.append(help60);
     for(const name of utilityNames){const b=byName(name);if(b)tools.body.append(b);}
     const legacy = node("details",undefined,"settings-help");legacy.append(node("summary","Altbestände & Notfallexport"));const legacyBox=node("div",undefined,"settings-body");legacy.append(legacyBox);
     const legacyLabels=["V5.3-Original exportieren","Aktuellen Altbestand exportieren","Altes Sicherungsarchiv exportieren","Alte Rettungskopie exportieren","Datenbank-Rohdaten exportieren (Notfall)","Gespeicherten Datenstand exportieren"];
@@ -3802,6 +3823,7 @@ function openWorkEditor(kind, record = null, prefill = null) {
 
 $("newTask").onclick = () => openEditor();
 $("agendaNew").onclick = () => openEditor(null, selectedDay);
+$("voiceBtn").onclick = () => VoiceControl.open();
 $("agendaPrint").onclick = () =>
   PrintCenter.open("tasks", {
     status: $("statusFilter").value,
