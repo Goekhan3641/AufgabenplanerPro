@@ -1,0 +1,17 @@
+# Optional: als .github/workflows/ocr-assets.yml im bestehenden Repository speichern.
+# Erzeugt ausschliesslich ein herunterladbares Artefakt, aendert keine Website oder Daten.
+name: OCR-Paket erstellen
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 OCR_setup.py
+      - run: zip -r OCR_Assets.zip ocr
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OCR_Assets
+          path: OCR_Assets.zip

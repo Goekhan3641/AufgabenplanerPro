@@ -1,0 +1,16 @@
+@media screen {
+#textScanBtn {min-width:44px;min-height:44px;padding:8px;display:grid;place-items:center;border-radius:var(--ui-r-control);background:var(--ui-raised);border-color:var(--line);flex:0 0 auto;}
+header .brand{min-width:0} header .brand>div:last-child{min-width:0} header .brand h1,header .brand p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} header .header-actions{gap:6px;}
+@media(max-width:430px){header .brand-icon{display:none}header .header-actions{gap:4px}header #newTask{min-width:44px;padding:8px}header #newTask span{display:none}header #voiceBtn{min-width:44px;padding:8px}header #textScanBtn{min-width:44px}header .brand h1{font-size:clamp(14px,4vw,18px)}}
+#textScanDialog{width:min(580px,calc(100% - 24px));max-width:calc(100% - 24px)}
+#textScanDialog textarea{width:100%;min-height:128px;resize:vertical;font-size:16px;box-sizing:border-box;}
+#textScanDialog select{width:100%;box-sizing:border-box;min-height:44px;font-size:16px;}
+#textScanDialog .scan-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0;}
+#textScanDialog button,.scan-field-button{min-height:44px;white-space:normal;overflow-wrap:anywhere;}
+#textScanDialog .scan-photo{border:1px solid var(--line);border-radius:var(--ui-r-card);padding:12px;margin:12px 0;}
+#textScanDialog .scan-preview canvas{display:block;max-width:100%;height:auto;max-height:200px;object-fit:contain;margin:8px auto;border-radius:8px;}
+#textScanDialog .scan-label{display:grid;gap:6px;margin:12px 0;}
+.scan-field-button{margin:8px 0;align-self:start;}
+#textScanDialog .footer{position:static;}
+}
+@media print{#textScanBtn,.scan-field-button,#textScanDialog{display:none!important}}

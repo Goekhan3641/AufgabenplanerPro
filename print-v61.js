@@ -221,7 +221,7 @@ const PrintCenter = (() => {
   const listKinds = () => [
     ...Object.entries(workKinds).map(([k, v]) => [k, v[0]]),
     ...Object.keys(productionFields)
-      .filter((k) => !["parameter", "oee"].includes(k))
+      .filter((k) => !["parameter", "oee", "etvarchive"].includes(k))
       .map((k) => [k, productionKinds[k][0]]),
   ];
 
@@ -502,9 +502,10 @@ const PrintCenter = (() => {
           label = isWork ? workKinds[p.kind][0] : productionKinds[p.kind][0],
           per = period(p.days),
           q = String(p.search || "").trim().toLocaleLowerCase("de");
-        const rows = (isWork ? workRecords : productionRecords)
+        let rows = (isWork ? workRecords : productionRecords)
           .filter((r) => r.kind === p.kind && statusMatch(p.status, r) && (!p.line || r.line === p.line) && inPeriod(per, r) && (!q || searchableRecord(r).includes(q)))
           .sort((a, b) => (b.date + (b.time || "")).localeCompare(a.date + (a.time || "")) || (b.updated || 0) - (a.updated || 0));
+        if(p.kind==='fault') rows=ETVArchive.selectMessages(ETVArchive.messages(),{line:p.line,status:p.status,query:p.search}).filter(r=>inPeriod(per,r));
         const d = new Doc(label, `${rows.length} ${rows.length === 1 ? "Eintrag" : "Einträge"}`, [
           ["Zeitraum", per.label],
           ["Anlage", p.line || "Alle"],
@@ -513,16 +514,16 @@ const PrintCenter = (() => {
         ]);
         const late = (r) => r.status !== "done" && r.due && r.due < todayKey();
         if (p.kind === "fault") {
-          const known = rows.filter((r) => r.minutes !== null);
+          const known = rows.filter((r) => r.kind==="fault" && r.minutes !== null);
           d.metrics([
-            ["Störungen", String(rows.length)],
-            ["Stillstand erfasst", known.reduce((n, r) => n + r.minutes, 0) + " min"],
-            ["Mit Zeitangabe", `${known.length} / ${rows.length}`],
+            ["Meldungen", String(rows.length)],
+            ["Stillstand (Planer)", known.reduce((n, r) => n + r.minutes, 0) + " min"],
+            ["Planer mit Zeitangabe", String(known.length)],
             ["Offen", String(rows.filter((r) => r.status !== "done").length)],
           ]);
           d.table(
             ["Datum / Zeit", "Anlage · Station", "Störung", "Kategorie", "Min", "Ursache", "Maßnahme", "Status"],
-            rows.map((r) => [fmt(r.date) + (r.time ? " " + r.time : ""), where(r), r.title, r.category, r.minutes ?? "–", r.cause, r.action, statuses[r.status]]),
+            rows.map((r) => [fmt(r.date) + (r.time ? " " + r.time : ""), where(r), (r.kind==="etvarchive"?r.sourceType+" · ETV: ":"")+r.title, r.category, r.minutes ?? "–", r.cause, r.action, r.kind==="etvarchive"?r.sourceStatus:statuses[r.status]]),
             { widths: ["25mm", "30mm", "", "25mm", "11mm", "45mm", "45mm", "18mm"] },
           );
         } else if (p.kind === "action") {
@@ -544,6 +545,8 @@ const PrintCenter = (() => {
             }),
             { widths: ["40mm", "28mm", "", "", "18mm", "18mm", "20mm"] },
           );
+        } else if (p.kind === "etvarchive") {
+          d.table(["Datum","Anlage · Station","Fehlerbild","Historische Maßnahme","Quellstatus"],rows.map(r=>[fmt(r.date),where(r),r.problem,r.action,r.sourceStatus]),{widths:["22mm","35mm","","","25mm"]});
         } else if (p.kind === "errorcode") {
           d.table(["Hersteller", "Modell", "Code", "Meldung", "Prüfhinweis / Verweis", "Referenz", "Status"], rows.map((r) => [r.manufacturer, r.model, r.code, r.problem, r.action, r.reference, r.approval]), { widths: ["25mm", "28mm", "18mm", "", "", "35mm", "18mm"] });
         } else if (p.kind === "checklist") {
@@ -758,17 +761,17 @@ const PrintCenter = (() => {
       ],
       build(p) {
         const per = period(p.days);
-        const all = technicalRecords().filter((x) => x.r.line === p.line && inPeriod(per, x.r)).sort((a, b) => b.r.date.localeCompare(a.r.date) || (b.r.updated || 0) - (a.r.updated || 0));
+        const all = technicalRecords().filter((x) => x.r.line === p.line && inPeriod(per, x.r)).sort((a, b) => String(a.r.station||"").localeCompare(String(b.r.station||""),"de",{numeric:true}) || b.r.date.localeCompare(a.r.date) || (b.r.updated || 0) - (a.r.updated || 0));
         const d = new Doc("Anlagenakte " + (p.line || ""), per.label);
         d.metrics([
           ["Einträge", String(all.length)],
-          ["Störungen", String(all.filter((x) => x.r.kind === "fault").length)],
+          ["Störungen", String(all.filter((x) => x.r.kind === "fault" || (x.r.kind==="etvarchive"&&x.r.sourceType==="Störung")).length)],
           ["Offene Störungen", String(all.filter((x) => x.r.kind === "fault" && x.r.status !== "done").length)],
           ["Parameterprofile", String(latestParameters().filter((x) => x.line === p.line).length)],
         ]);
         d.table(
           ["Datum", "Art", "Titel", "Station", "Details", "Status"],
-          all.map((x) => [fmt(x.r.date), x.label, x.r.title, x.r.station, (x.r.description || x.r.problem || x.r.action || "").slice(0, 220), x.r.kind === "parameter" ? x.r.approval : x.r.kind === "oee" ? "OEE " + pct(oeeValues(x.r).o) : statuses[x.r.status]]),
+          all.map((x) => [fmt(x.r.date), x.label, x.r.title, x.r.station, (x.r.description || x.r.problem || x.r.action || "").slice(0, 220), x.r.kind === "etvarchive" ? "ETV: " + x.r.sourceStatus : x.r.kind === "parameter" ? x.r.approval : x.r.kind === "oee" ? "OEE " + pct(oeeValues(x.r).o) : statuses[x.r.status]]),
           { widths: ["22mm", "36mm", "55mm", "24mm", "", "24mm"], empty: "Keine technischen Einträge zur Anlage." },
         );
         return d.finish();
@@ -817,7 +820,7 @@ const PrintCenter = (() => {
         ["Verantwortlich", r.owner],
         ["Zieltermin", r.due ? fmt(r.due) : ""],
       ];
-      if (kind !== "parameter") common.unshift(["Status", statuses[r.status]]);
+      if (kind !== "parameter" && kind !== "etvarchive") common.unshift(["Status", statuses[r.status]]);
       if (kind === "parameter") common.unshift(["Revision", "R" + r.revision]);
       const kvs = [],
         texts = [];

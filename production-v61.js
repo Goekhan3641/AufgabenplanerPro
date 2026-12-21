@@ -2,6 +2,7 @@
 // Additive schema: all records participate in the original planner backup.
 let productionRecords = [];
 const productionKinds = {
+  etvarchive: ["ETV-Meldung", "Meldung aus dem Störungsassistenten", "▤", "cyan"],
   errorcode: ["Fehlercode-Bibliothek", "Hersteller, Modell und geprüfte Referenzen", "#", "pink"],
   parameter: ["Prozessparameter & Grenzwerte", "Soll / Ist, Toleranzen und Revisionen", "≡", "cyan"],
   asset: ["Anlagenakte", "Technischer Lebenslauf je Anlage", "▤", "cyan"],
@@ -24,6 +25,7 @@ const productionKinds = {
 };
 // [key,label,type,optional options]; common fields plus structured module fields.
 const productionFields = {
+  etvarchive: [["problem","Historisches Fehlerbild","area"],["cause","Dokumentierte Ursache","area"],["action","Dokumentierte Maßnahme","area"],["sourceStatus","Quellstatus","text"],["effectStatus","Wirksamkeit laut Quelle","text"],["reference","Quelle","area"]],
   errorcode: [
     ["manufacturer", "Hersteller", "text"], ["model", "Modell / Steuerung / Firmware", "text"], ["code", "Fehlercode (genau wie angezeigt)", "text"],
     ["problem", "Meldung / Fehlerbeschreibung", "area"], ["action", "Dokumentierte Prüfhinweise / Verweis", "area"], ["reference", "Herstellerdokument / Version / Seite", "text"], ["approval", "Wissensstatus", "select", ["Entwurf", "Geprüft", "Veraltet"]]
@@ -147,6 +149,7 @@ function cleanProduction(raw) {
     )
       throw Error("Ungültiger Produktionseintrag.");
     seen.add(x.id);
+    if(x.kind==="etvarchive") return ETVArchive.clean(x);
     const s = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
     const r = {
       id: s(x.id, 180),
@@ -569,7 +572,7 @@ function productionHome(panel) {
   ).filter(([k]) =>
     workHomeMode === "reports"
       ? ["oee", "pareto", "savings", "report"].includes(k)
-      : !["oee", "pareto", "savings", "report", "checklist"].includes(k),
+      : !["oee", "pareto", "savings", "report", "checklist", "etvarchive"].includes(k),
   )) {
     const t = button("", () => openWorkTab(k), "menu-tile " + c);
     t.append(
@@ -585,18 +588,18 @@ function productionHome(panel) {
 function diagnosisMatches(query,line="") {
   const terms=[...new Set(query.toLocaleLowerCase("de").trim().split(/\s+/).filter(Boolean))];
   if(!terms.length&&!line)return [];
-  const records=[...productionRecords.filter(r=>r.kind==="knowledge"&&r.approval==="Geprüft").map(r=>({r,type:"knowledge"})),...productionRecords.filter(r=>r.kind==="errorcode"&&r.approval==="Geprüft").map(r=>({r,type:"errorcode"})),...workRecords.filter(r=>r.kind==="fault").map(r=>({r,type:"fault"}))];
-  return records.filter(({r})=>!line||r.line===line).map(item=>{const r=item.r;const text=[r.title,r.line,r.station,r.problem,r.description,r.cause,r.action,r.category,r.manufacturer,r.model,r.code,r.reference].filter(Boolean).join(" ").toLocaleLowerCase("de");return {...item,score:terms.filter(t=>text.includes(t)).length};}).filter(x=>!terms.length||x.score>0).sort((a,b)=>b.score-a.score||(a.type===b.type?0:a.type==="fault"?1:b.type==="fault"?-1:a.type.localeCompare(b.type))||b.r.date.localeCompare(a.r.date)||b.r.updated-a.r.updated);
+  const records=[...productionRecords.filter(r=>r.kind==="knowledge"&&r.approval==="Geprüft").map(r=>({r,type:"knowledge"})),...productionRecords.filter(r=>r.kind==="errorcode"&&r.approval==="Geprüft").map(r=>({r,type:"errorcode"})),...workRecords.filter(r=>r.kind==="fault").map(r=>({r,type:"fault"})),...productionRecords.filter(r=>r.kind==="etvarchive").map(r=>({r,type:"archive"}))];
+  return records.filter(({r})=>!line||r.line===line).map(item=>{const r=item.r;const text=item.type==="archive"?ETVArchive.searchText(r):[r.title,r.line,r.station,r.problem,r.description,r.cause,r.action,r.category,r.manufacturer,r.model,r.code,r.reference].filter(Boolean).join(" ").toLocaleLowerCase("de");return {...item,score:terms.filter(t=>text.includes(t)).length};}).filter(x=>!terms.length||x.score>0).sort((a,b)=>b.score-a.score||(({knowledge:0,errorcode:0,fault:1,archive:2}[a.type])-({knowledge:0,errorcode:0,fault:1,archive:2}[b.type]))||b.r.date.localeCompare(a.r.date)||b.r.updated-a.r.updated);
 }
 function renderDiagnosis(panel){
-  panel.append(node("p","Suche in geprüften Wissenseinträgen, geprüften Fehlercodes und erfassten Störungen. Treffer sind Anhaltspunkte, keine automatische Ursachendiagnose oder Arbeitsfreigabe.","muted"));
+  panel.append(node("p","Suche in geprüften Wissenseinträgen, geprüften Fehlercodes, aktuellen Störungen und übernommenen ETV-Meldungen. Treffer sind Anhaltspunkte, keine automatische Ursachendiagnose oder Arbeitsfreigabe.","muted"));
   const query=makeInput("search", "", 180);query.placeholder="Fehlercode, Symptom, Bauteil …";
   const line=prodSelect([["","Alle Anlagen"],...prodLines().map(x=>[x,x])],productionFilter.line||"");
   panel.append(hubField("Fehlerbild / Suchbegriff",query),hubField("Anlage",line));const results=node("div",undefined,"work-list");panel.append(results);
   function draw(){results.replaceChildren();if(!query.value.trim()&&!line.value){results.append(node("p","Suchbegriff oder Anlage auswählen.","empty"));return;}
     const matches=diagnosisMatches(query.value,line.value);results.append(node("p",matches.length+" Treffer · maximal 30 angezeigt", "muted"));
     if(!matches.length)results.append(node("p","Keine passenden dokumentierten Fälle gefunden.","empty"));
-    for(const {r,type} of matches.slice(0,30)){const card=node("article",undefined,"work-card");card.append(node("small",type==="knowledge"?"Geprüftes Anlagenwissen":type==="errorcode"?"Geprüfte Herstellerreferenz":"Störungshistorie · Ursache nicht automatisch bestätigt","muted"),button(r.title,()=>type==="fault"?openWorkEditor("fault",r):openProductionEditor(r.kind,r),"task-title-link"),node("p",[r.line,r.station,fmt(r.date)].filter(Boolean).join(" · "),"muted"));if(r.problem||r.description)card.append(node("p",(r.problem||r.description).slice(0,500)));if(type==="knowledge"&&r.action)card.append(node("p","Dokumentierte Lösung: "+r.action.slice(0,500)));if(type==="knowledge"&&r.evidence)card.append(node("small","Nachweis: "+r.evidence.slice(0,300),"muted"));if(type==="errorcode")card.append(node("p",[r.manufacturer,r.model,r.code].join(" · ")),node("small","Herstellerreferenz: "+r.reference,"muted"));results.append(card);}
+    for(const {r,type} of matches.slice(0,30)){const card=node("article",undefined,"work-card");card.append(node("small",type==="knowledge"?"Geprüftes Anlagenwissen":type==="errorcode"?"Geprüfte Herstellerreferenz":type==="archive"?"ETV-Meldung · "+r.sourceStatus+" · Wirksamkeit: "+r.effectStatus:"Störungshistorie · Ursache nicht automatisch bestätigt","muted"),button(r.title,()=>type==="fault"?openWorkEditor("fault",r):openProductionEditor(r.kind,r),"task-title-link"),node("p",[r.line,r.station,fmt(r.date)].filter(Boolean).join(" · "),"muted"));if(r.problem||r.description)card.append(node("p",(r.problem||r.description).slice(0,500)));if((type==="knowledge"||type==="archive")&&r.action)card.append(node("p",(type==="archive"?"Historische Maßnahme: ":"Dokumentierte Lösung: ")+r.action.slice(0,500)));if(type==="knowledge"&&r.evidence)card.append(node("small","Nachweis: "+r.evidence.slice(0,300),"muted"));if(type==="errorcode")card.append(node("p",[r.manufacturer,r.model,r.code].join(" · ")),node("small","Herstellerreferenz: "+r.reference,"muted"));results.append(card);}
   }
   query.oninput=PlannerPerf.debounce(draw);line.onchange=draw;draw();
 }
@@ -604,6 +607,7 @@ function renderProduction(panel, head) {
   const kind = workTab;
   head.textContent = productionKinds[kind][0];
   panel.prepend(button("‹ Arbeit", () => openWorkTab("home"), "back-link"));
+  if (kind === "etvarchive") { ETVArchive.renderMessages(panel); return; }
   if (kind === "diagnosis") { renderDiagnosis(panel); return; }
   if (kind === "errorcode") panel.append(node("p","Eigene Herstellerreferenzen eintragen. Keine vorinstallierten Herstellerfehlercodes; Modelle und Firmware beachten. Angaben ersetzen nicht die Originaldokumentation.","muted"));
   if (kind === "parameter") { renderParameters(panel); return; }
@@ -751,6 +755,7 @@ function sourceRecord(r) {
   );
 }
 function openProductionEditor(kind, record = null, source = null, revisionFrom = null, prefill = null) {
+  if(kind==="etvarchive")return record?ETVArchive.detail(record):openWorkTab("etvarchive");
   if(kind==="parameter"&&record)return openParameterDetail(record);
   if (document.querySelector("dialog[open]")) return;
   const d = node("dialog");
@@ -922,6 +927,7 @@ function openProductionEditor(kind, record = null, source = null, revisionFrom =
     }
   };
   d.append(f);
+  if(typeof TextScanner!=="undefined")TextScanner.attach(f,f.firstElementChild);
   if (record) {
     const options = node("div", undefined, "tools");
     if (record.source && sourceRecord(record))
@@ -1511,11 +1517,11 @@ function openParameterDetail(r){
   const history=node('details',undefined,'create-disclosure');const revisions=productionRecords.filter(x=>x.kind==='parameter'&&x.profileKey===r.profileKey).sort((a,b)=>b.revision-a.revision);history.append(node('summary',`Revisionshistorie · ${revisions.length}`));for(const x of revisions){const c=node('div',undefined,'work-card');c.append(node('strong',`R${x.revision} · ${x.approval} · ${fmt(x.date)}`),node('p',specText(x)),node('small',(x.reference||'Keine Vorgabe')+' · '+(x.result||'–'),'muted'));if(x.id!==r.id)c.append(button('Revision ansehen',()=>{d.close();setTimeout(()=>openParameterDetail(x),0);}));history.append(c);}d.append(history,node('p','Archivierung: neue Revision mit Status Archiviert speichern. Frühere Messreihen behalten ihre Vorgaberevision.','muted'));d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
 }
 /* Cross-module views: no synthetic production values. */
-function technicalRecords(){return [...workRecords.map(r=>({r,label:workKinds[r.kind]?.[0]||r.kind,open:()=>openWorkEditor(r.kind,r)})),...productionRecords.map(r=>({r,label:productionKinds[r.kind]?.[0]||r.kind,open:()=>openProductionEditor(r.kind,r)}))];}
+function technicalRecords(){return [...workRecords.map(r=>({r,label:workKinds[r.kind]?.[0]||r.kind,open:()=>openWorkEditor(r.kind,r)})),...productionRecords.map(r=>({r,label:r.kind==='etvarchive'?r.sourceType+' · ETV':productionKinds[r.kind]?.[0]||r.kind,open:()=>openProductionEditor(r.kind,r)}))];}
 function drawRecordCards(host,rows,empty='Keine Einträge.',page=0,rerender=null){host.replaceChildren(node('p',rows.length+' Einträge','muted'));if(!rows.length)host.append(node('p',empty,'empty'));for(const x of rows.slice(page*PAGE,(page+1)*PAGE)){const c=node('article',undefined,'work-card');c.append(node('small',[x.label,x.r.date?fmt(x.r.date):'',x.r.line,x.r.station].filter(Boolean).join(' · '),'muted'),button(x.r.title||x.r.name||'Eintrag',x.open,'task-title-link'));host.append(c);}if(rows.length>PAGE&&rerender){const g=node('div',undefined,'pager');const a=button('‹',()=>rerender(page-1)),b=button('›',()=>rerender(page+1));a.disabled=page===0;b.disabled=page+1>=Math.ceil(rows.length/PAGE);g.append(a,node('span',`${page+1} / ${Math.ceil(rows.length/PAGE)}`),b);host.append(g);}}
 function renderAsset(panel){
-  const lines=prodLines(),line=prodSelect(lines.map(x=>[x,x]),productionFilter.line||lines[0]),q=makeInput('search','',180),kind=prodSelect([['','Alle Arten'],...Object.entries(workKinds).map(([k,v])=>[k,v[0]]),...Object.keys(productionFields).map(k=>[k,productionKinds[k][0]])],'');q.placeholder='Station oder Stichwort';const list=node('div',undefined,'work-list'), summary=node('div');panel.append(hubField('Anlage',line),hubField('Eintragsart',kind),q,button('⎙ Anlagenakte drucken',()=>PrintCenter.open('asset',{line:line.value})),summary,list);
-  const draw=(page=0)=>{const all=technicalRecords().filter(x=>x.r.line===line.value), term=q.value.trim().toLocaleLowerCase('de');summary.replaceChildren();prodMetrics(summary,[['Störungen',String(all.filter(x=>x.r.kind==='fault').length)],['Offene Störungen',String(all.filter(x=>x.r.kind==='fault'&&x.r.status!=='done').length)],['Parameterprofile',String(latestParameters().filter(x=>x.line===line.value).length)]]);const rows=all.filter(x=>(!kind.value||x.r.kind===kind.value)&&searchableRecord(x.r).includes(term)).sort((a,b)=>b.r.date.localeCompare(a.r.date)||b.r.updated-a.r.updated);drawRecordCards(list,rows,'Keine technischen Einträge zur Anlage.',Math.max(0,page),draw);};line.onchange=kind.onchange=()=>draw();q.oninput=PlannerPerf.debounce(()=>draw());draw();
+  const lines=prodLines(),line=prodSelect(lines.map(x=>[x,x]),productionFilter.line||lines[0]),kind=prodSelect([['meldungen','Störungsmeldungen & Service'],['','Alle technischen Einträge'],...Object.entries(workKinds).filter(([k])=>k!=='fault').map(([k,v])=>[k,v[0]]),...Object.keys(productionFields).filter(k=>k!=='etvarchive').map(k=>[k,productionKinds[k][0]])],'meldungen');const host=node('div');panel.append(hubField('Anlage',line),hubField('Eintragsart',kind),button('⎙ Anlagenakte drucken',()=>PrintCenter.open('asset',{line:line.value})),host);
+  const draw=()=>{host.replaceChildren();if(kind.value==='meldungen'){ETVArchive.renderMessages(host,{fixedLine:line.value,showImport:true});return;}const q=makeInput('search','',180),list=node('div',undefined,'work-list');q.placeholder='Station oder Stichwort';host.append(q,list);const rows=technicalRecords().filter(x=>x.r.line===line.value);const show=(page=0)=>{const term=q.value.trim().toLocaleLowerCase('de'),found=rows.filter(x=>(!kind.value||x.r.kind===kind.value)&&searchableRecord(x.r).includes(term)).sort((a,b)=>String(a.r.station||'').localeCompare(String(b.r.station||''),'de',{numeric:true})||b.r.date.localeCompare(a.r.date));drawRecordCards(list,found,'Keine technischen Einträge zur Anlage.',Math.max(0,page),show);};q.oninput=PlannerPerf.debounce(()=>show());show();};line.onchange=()=>{productionFilter.line=line.value;draw();};kind.onchange=draw;draw();
 }
 function searchableRecord(r){return Object.entries(r).filter(([k,v])=>!['photos','id','updated'].includes(k)&&typeof v==='string').map(([,v])=>v).join(' ').toLocaleLowerCase('de');}
 function renderGlobalSearch(panel){

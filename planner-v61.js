@@ -1095,6 +1095,7 @@ function compactInit() {
     ["Druckcenter", "Berichte, Listen, PDF", "⎙", "green", () => PrintCenter.show("menu")],
     ["Werkzeuge", "Rechner & Checklisten", "⚒", "pink", () => { workTab = "home"; workHomeMode = "tools"; setView("work"); }],
     ["Sprachsteuerung", "Sprechen statt tippen", "🎙", "cyan", () => VoiceControl.open()],
+    ["Textscanner", "Kamera / Live Text", "▣", "cyan", () => typeof TextScanner!=="undefined" ? TextScanner.open() : toast("Textscanner nicht geladen. App aktualisieren.")],
     ["Woche", "Wochenübersicht", "▦", "cyan", () => setView("weekly")],
     [
       "Erinnerungen",
@@ -2852,6 +2853,7 @@ function renderHub(panel, head) {
       save();
     };
     grid.append(f);
+    if(typeof TextScanner!=="undefined")TextScanner.attach(f,f.firstElementChild);
     const total = Math.max(1, Math.ceil(notes.length / PAGE));
     notePage = Math.min(notePage, total - 1);
     const pager = node("div", undefined, "pager");
@@ -2884,6 +2886,7 @@ function renderHub(panel, head) {
           "danger",
         ),
       );
+      if(typeof TextScanner!=="undefined")TextScanner.attach(c,c.firstElementChild);
       grid.append(c);
     }
   }
@@ -3050,7 +3053,7 @@ function renderHub(panel, head) {
     const children = [...c.children];
     const byName = name => children.find(el=>el.tagName==="BUTTON"&&el.textContent===name);
     const status = node("section", undefined, "settings-status");
-    status.append(node("span", "VERSION 6.1.4 · PRODUCTION MANAGEMENT", "settings-kicker"), node("h3", dbReady&&storageOK&&!storageBlocked ? "Datenbank bereit" : "Speicher prüfen"),node("p", dbUpdated?"Letzte Speicherung: "+localStamp(dbUpdated):"Noch keine Speicherung", "muted"));
+    status.append(node("span", "VERSION 6.1.7 · ANLAGENMELDUNGEN", "settings-kicker"), node("h3", dbReady&&storageOK&&!storageBlocked ? "Datenbank bereit" : "Speicher prüfen"),node("p", dbUpdated?"Letzte Speicherung: "+localStamp(dbUpdated):"Noch keine Speicherung", "muted"));
     c.prepend(status);
     const frequent = ["Datensicherung teilen", "Sicherung laden", "App aktualisieren"];
     for (const name of frequent) {const b=byName(name);if(b)primary.append(b);}
@@ -3209,7 +3212,7 @@ let workTab = "home",
   workStatus = "all";
 const workKinds = {
   shift: ["Schichtbuch", "Schichtverlauf & Ereignisse", "▤", "cyan"],
-  fault: ["Störungen", "Anlagenstörungen & Stillstände", "⚠", "pink"],
+  fault: ["Störungen", "Anlage → Station → Meldungen", "⚠", "pink"],
   handover: [
     "Schichtübergabe",
     "Offene Punkte für die Folgeschicht",
@@ -3228,6 +3231,7 @@ async function commitWork(next) {
   $("storageWarning").hidden = true;
 }
 function openWorkTab(k, filters = {}) {
+  if(k==="etvarchive")k="fault";
   productionPage = 0;
   productionFilter.search = "";
   productionFilter.status = filters.status || "all";
@@ -3315,6 +3319,7 @@ function renderWork(panel, head) {
       );
       tiles.append(t);
     }
+    const assetTile=button("",()=>openWorkTab("asset"),"menu-tile cyan");assetTile.append(node("span","▤","tile-icon"),node("strong","Anlagenakte"),node("small","Meldungen je Anlage und Station"));tiles.append(assetTile);
     panel.append(tiles);
     panel.append(handoverCard());
     panel.append(
@@ -3335,6 +3340,7 @@ function renderWork(panel, head) {
     );
     return;
   }
+  if(workTab==="fault"){ETVArchive.renderMessages(panel,{initialLine:productionFilter.line,initialStatus:workStatus});return;}
   const add = button("+ Eintrag", () => openWorkEditor(workTab), "primary");
   const listActions = node("div", undefined, "list-actions");
   listActions.append(
@@ -3343,6 +3349,7 @@ function renderWork(panel, head) {
       PrintCenter.open("worklist", { kind: workTab, status: workStatus, search: workQuery, days: "all" }),
     ),
   );
+
   panel.append(listActions);
   const filter = node("div", undefined, "work-filter"),
     q = makeInput("search", workQuery),
@@ -3770,6 +3777,7 @@ function openWorkEditor(kind, record = null, prefill = null) {
     }
   };
   d.append(form);
+  if(typeof TextScanner!=="undefined")TextScanner.attach(form,form.firstElementChild);
   if (record) {
     const options = node("div", undefined, "tools work-options");
     if (kind === "fault")
